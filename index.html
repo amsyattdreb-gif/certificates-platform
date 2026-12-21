@@ -123,7 +123,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="max-w-full mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-moe-green text-white rounded-xl flex items-center justify-center font-extrabold text-xl shadow-md">إ</div>
                 <div>
@@ -148,12 +148,12 @@
     </header>
 
     <!-- Main Container -->
-    <main class="max-w-[1600px] mx-auto p-4">
+    <main class="max-w-full mx-auto p-3 sm:p-4">
 
         <!-- TAB 1: DESIGN & ISSUE -->
-        <section id="section-design" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <!-- Control Panel (Right) -->
-            <div class="xl:col-span-4 space-y-4 max-h-[calc(100vh-110px)] overflow-y-auto pl-1">
+        <section id="section-design" class="flex flex-col xl:flex-row gap-4 items-start w-full">
+            <!-- Control Panel (Right - Full width utilization, zero wasted space) -->
+            <div class="w-full xl:w-[400px] shrink-0 space-y-4 max-h-[calc(100vh-105px)] overflow-y-auto pr-0 pl-1">
 
                 <!-- Templates -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
@@ -302,19 +302,19 @@
                         </div>
                     </div>
 
-                    <!-- Individual Font Size Sliders (starting at 1px) -->
+                    <!-- Individual Font Size Sliders (restored balanced defaults, name & nid = 20px) -->
                     <div class="pt-2 border-t border-slate-100 space-y-2 text-[10px] font-bold text-slate-600">
                         <div>
-                            <div class="flex justify-between"><span>حجم خط الترويسة (البيانات الثابتة):</span><span id="hdr-fsize-val">13</span>px</div>
-                            <input type="range" id="header-font-size" min="1" max="28" value="13" oninput="document.getElementById('hdr-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط الترويسة (البيانات الثابتة):</span><span id="hdr-fsize-val">15</span>px</div>
+                            <input type="range" id="header-font-size" min="1" max="28" value="15" oninput="document.getElementById('hdr-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط عنوان الشهادة:</span><span id="title-fsize-val">34</span>px</div>
-                            <input type="range" id="title-font-size" min="1" max="60" value="34" oninput="document.getElementById('title-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط عنوان الشهادة:</span><span id="title-fsize-val">38</span>px</div>
+                            <input type="range" id="title-font-size" min="1" max="60" value="38" oninput="document.getElementById('title-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط السطر الافتتاحي:</span><span id="intro-fsize-val">18</span>px</div>
-                            <input type="range" id="intro-font-size" min="1" max="36" value="18" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط السطر الافتتاحي:</span><span id="intro-fsize-val">20</span>px</div>
+                            <input type="range" id="intro-font-size" min="1" max="36" value="20" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
                             <div class="flex justify-between"><span>حجم خط الاسم (مستقل):</span><span id="name-size-val">20</span>px</div>
@@ -325,16 +325,16 @@
                             <input type="range" id="nid-font-size" min="1" max="50" value="20" oninput="document.getElementById('nid-fsize-val').textContent=this.value; document.getElementById('sync-nid-size').checked=false; renderPreview()" class="w-full accent-moe-teal">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط بقية الصيغة:</span><span id="fsize-val">19</span>px</div>
-                            <input type="range" id="cert-font-size" min="1" max="36" value="19" oninput="document.getElementById('fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط بقية الصيغة:</span><span id="fsize-val">21</span>px</div>
+                            <input type="range" id="cert-font-size" min="1" max="36" value="21" oninput="document.getElementById('fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط المدير ومنفذ الدورة:</span><span id="sig-fsize-val">13</span>px</div>
-                            <input type="range" id="sig-font-size" min="1" max="28" value="13" oninput="document.getElementById('sig-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
+                            <div class="flex justify-between"><span>حجم خط المدير ومنفذ الدورة:</span><span id="sig-fsize-val">15</span>px</div>
+                            <input type="range" id="sig-font-size" min="1" max="28" value="15" oninput="document.getElementById('sig-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط الرقم المرجعي والتاريخ:</span><span id="ref-fsize-val">10</span>px</div>
-                            <input type="range" id="ref-font-size" min="1" max="22" value="10" oninput="document.getElementById('ref-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-slate-500">
+                            <div class="flex justify-between"><span>حجم خط الرقم المرجعي والتاريخ:</span><span id="ref-fsize-val">11</span>px</div>
+                            <input type="range" id="ref-font-size" min="1" max="22" value="11" oninput="document.getElementById('ref-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-slate-500">
                         </div>
                     </div>
 
@@ -400,7 +400,7 @@
             </div>
 
             <!-- Live Preview Canvas (Left) -->
-            <div class="xl:col-span-8 space-y-3">
+            <div class="flex-1 min-w-0 w-full space-y-3">
                 <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold text-slate-600">معاينة المستفيد:</span>
@@ -541,7 +541,6 @@
             titleImg: null,
             sigTrainer: null,
             sigPrincipal: null,
-            extraLines: [],
             recipients: [{ name: 'أحمد عبدالله الغامدي', nid: '1098765432', role: 'المعلم', email: '' }],
             archive: [],
             uploadedTemplates: [],
@@ -841,10 +840,10 @@
         function buildCertificateHTML(d, refCode = 'IMN-2026-DEMO') {
             const hideTitleText = document.getElementById('hide-title-text')?.checked ?? false;
             const title = document.getElementById('cert-title-input').value;
-            const titleSize = document.getElementById('title-font-size')?.value || 34;
+            const titleSize = document.getElementById('title-font-size')?.value || 38;
             const titleImgSize = document.getElementById('title-img-size')?.value || 75;
-            const hdrSize = document.getElementById('header-font-size')?.value || 13;
-            const introSize = document.getElementById('intro-font-size')?.value || 18;
+            const hdrSize = document.getElementById('header-font-size')?.value || 15;
+            const introSize = document.getElementById('intro-font-size')?.value || 20;
             const intro = (document.getElementById('cert-intro-input')?.value || 'تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور}')
                 .replaceAll('{الدور}', d.role || 'المعلم')
                 .replaceAll('{الاسم}', d.name || '---');
@@ -861,9 +860,9 @@
             const nidLayout = document.getElementById('nid-layout')?.value || 'row';
             const nidGap = document.getElementById('nid-gap')?.value || 24;
             const sigFont = document.getElementById('sig-font')?.value || font;
-            const sigSize = document.getElementById('sig-font-size')?.value || 13;
+            const sigSize = document.getElementById('sig-font-size')?.value || 15;
             const sigColor = document.getElementById('sig-color')?.value || '#1e293b';
-            const refSize = document.getElementById('ref-font-size')?.value || 10;
+            const refSize = document.getElementById('ref-font-size')?.value || 11;
             const primary = document.getElementById('color-primary').value;
             const secondary = document.getElementById('color-secondary').value;
             const showQR = document.getElementById('toggle-qr').checked;
@@ -891,7 +890,7 @@
             const offDate = state.dragOffsets?.date || { x: 0, y: 0 };
 
             const bgStyle = showNameBox ? `background:${nameBoxBg};` : 'background:transparent;';
-            const nameBoxStyle = `${bgStyle}border:none;border-radius:10px;padding:6px 24px;display:inline-flex;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};align-items:center;justify-content:center;gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
+            const nameBoxStyle = `${bgStyle}border:none;border-radius:10px;padding:8px 26px;display:inline-flex;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};align-items:center;justify-content:center;gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
 
             const nidColor = nidLayout === 'row' ? primary : '#334155';
             const nidHTML = showNid ? `<div class="draggable-el font-extrabold leading-tight" data-drag-key="nid" title="اضغط لتحريك رقم الهوية فقط" style="color:${nidColor};font-size:${nidSize}px;font-family:${font};transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: ${d.nid || '---'}</div>` : '';
@@ -908,7 +907,7 @@
             return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}
                 <div class="relative z-10 h-full" style="font-family:${font};">
                     <!-- Header -->
-                    <div class="flex justify-between items-center border-b pb-2.5" style="border-color:${secondary}40;">
+                    <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}40;">
                         <div class="text-right font-bold leading-snug" style="color:${primary};width:35%;font-size:${hdrSize}px;">
                             ${hf.map(f => `<div>${f.label}</div>`).join('')}
                         </div>
@@ -917,7 +916,7 @@
                     </div>
 
                     <!-- Body (Fixed area above signatures so changing font size won't shift signatures) -->
-                    <div style="position:absolute;top:112px;bottom:125px;left:16px;right:16px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;" class="space-y-2">
+                    <div style="position:absolute;top:118px;bottom:145px;left:16px;right:16px;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;" class="space-y-3">
                         ${titleHTML}
                         <!-- Intro Line -->
                         <div class="font-bold text-slate-800 text-center" style="font-size:${introSize}px;">${intro}</div>
@@ -929,12 +928,12 @@
                             </div>
                         </div>
                         <!-- Remaining Certificate Body -->
-                        <div class="leading-relaxed text-slate-800 px-2" style="font-size:${fsize}px;text-align:${bodyAlign};">${body}</div>
+                        <div class="leading-relaxed text-slate-800 px-4" style="font-size:${fsize}px;text-align:${bodyAlign};">${body}</div>
                     </div>
 
                     <!-- Signatures & QR (Fixed position at bottom, never shifts when body font changes) -->
-                    <div style="position:absolute;bottom:28px;left:0;right:0;">
-                        <div class="flex items-end justify-between px-6" style="font-family:${sigFont};">
+                    <div style="position:absolute;bottom:34px;left:0;right:0;">
+                        <div class="flex items-end justify-between px-8" style="font-family:${sigFont};">
                             <div class="text-center w-1/3 leading-tight">
                                 <div class="font-bold" style="color:${primary};font-size:${sigSize}px;">${tTitle}</div>
                                 ${sigTHTML}
@@ -951,11 +950,11 @@
                         </div>
                     </div>
 
-                    <!-- Corner Ref & Date (Inside frame margins, independently draggable + keyboard arrows) -->
-                    <div class="draggable-el font-bold text-slate-600" data-drag-key="ref" title="اضغط لتحريك الرقم المرجعي بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:-8px;right:12px;font-size:${refSize}px;transform:translate(${offRef.x}px, ${offRef.y}px);z-index:20;">
+                    <!-- Corner Ref & Date (Clearly inside the inner frame margins, independently draggable + keyboard arrows) -->
+                    <div class="draggable-el font-bold text-slate-600" data-drag-key="ref" title="اضغط لتحريك الرقم المرجعي بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:4px;right:14px;font-size:${refSize}px;transform:translate(${offRef.x}px, ${offRef.y}px);z-index:20;">
                         الرقم المرجعي: <span class="font-mono text-slate-800">${refCode}</span>
                     </div>
-                    <div class="draggable-el font-bold text-slate-600" data-drag-key="date" title="اضغط لتحريك التاريخ بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:-8px;left:12px;font-size:${refSize}px;transform:translate(${offDate.x}px, ${offDate.y}px);z-index:20;">
+                    <div class="draggable-el font-bold text-slate-600" data-drag-key="date" title="اضغط لتحريك التاريخ بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:4px;left:14px;font-size:${refSize}px;transform:translate(${offDate.x}px, ${offDate.y}px);z-index:20;">
                         التاريخ: <span>${footerDateDisplay}</span>
                     </div>
                 </div>`;
@@ -977,7 +976,7 @@
 
             canvas.querySelectorAll('.qr-box').forEach(el => {
                 el.innerHTML = '';
-                new QRCode(el, { text: el.getAttribute('data-ref'), width: 58, height: 58 });
+                new QRCode(el, { text: el.getAttribute('data-ref'), width: 62, height: 62 });
             });
             attachDragListeners();
             scalePreviewToFit();
