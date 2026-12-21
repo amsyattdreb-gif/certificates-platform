@@ -4,860 +4,1146 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>منصة إتقان للشهادات الذكية - ثانوية ابن منظور بجدة</title>
-    
-    <!-- Google Fonts: Extended Arabic Library (15 Fonts) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;800&family=Almarai:wght@400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=Gulzar&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        'tajawal': ['Tajawal', 'sans-serif'],
-                        'amiri': ['Amiri', 'serif'],
-                    },
                     colors: {
-                        'moe-green': '#006c35',
-                        'moe-green-dark': '#004d26',
-                        'moe-teal': '#0d9488',
-                        'moe-gold': '#c5a059',
-                        'moe-gold-light': '#e6d2a2',
-                        'moe-bg': '#f8fafc',
+                        'moe-green': '#006837',
+                        'moe-teal': '#008B8B',
+                        'moe-gold': '#C5A059',
+                        'moe-dark': '#004B27',
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-
-    <!-- External Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Google Fonts (مكتبة الخطوط العربية الموسعة) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Marhey:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2canvas -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- SheetJS (Excel/CSV) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- PDF.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
     <style>
         body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background-color: #f4f7f6;
             color: #1e293b;
         }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
-        .cert-container {
+        /* Certificate Canvas Aspect Ratio (A4 Landscape ~ 297x210) */
+        .cert-canvas {
             width: 100%;
-            max-width: 900px;
-            aspect-ratio: 1.414 / 1;
+            max-width: 960px;
+            aspect-ratio: 297 / 210;
             position: relative;
             background: #ffffff;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
             overflow: hidden;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.12);
             margin: 0 auto;
-            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 32px 42px;
+            box-sizing: border-box;
         }
+        /* Themes */
         .theme-royal {
-            border: 14px solid var(--cert-primary, #006c35);
-            background-image: radial-gradient(circle at center, rgba(197, 160, 89, 0.04) 0%, transparent 70%);
+            border: 12px solid #006837;
+            outline: 2px solid #C5A059;
+            outline-offset: -18px;
         }
-        .theme-royal::before {
-            content: '';
-            position: absolute;
-            inset: 8px;
-            border: 2px solid var(--cert-secondary, #c5a059);
-            pointer-events: none;
-        }
-        .theme-modern { border: none; background: #ffffff; }
-        .theme-modern::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 18px;
-            background: linear-gradient(90deg, var(--cert-primary, #006c35), var(--cert-accent, #0d9488), var(--cert-secondary, #c5a059));
-        }
-        .theme-modern::after {
-            content: '';
-            position: absolute;
-            bottom: 0; left: 0; right: 0; height: 12px;
-            background: var(--cert-primary, #006c35);
+        .theme-modern {
+            border: 4px solid #008B8B;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
         }
         .theme-gold {
-            border: 12px solid #c5a059;
-            background: linear-gradient(135deg, #fffdf9 0%, #fef9ed 100%);
-        }
-        .theme-gold::before {
-            content: '';
-            position: absolute;
-            inset: 10px;
-            border: 3px double var(--cert-primary, #006c35);
-            pointer-events: none;
+            border: 10px solid #C5A059;
+            outline: 2px dashed #006837;
+            outline-offset: -16px;
+            background: #fffdf7;
         }
         .theme-creative {
-            border: 8px solid var(--cert-accent, #0d9488);
-            border-radius: 16px;
-            background-image: radial-gradient(var(--cert-accent, #0d9488) 0.5px, transparent 0.5px);
-            background-size: 24px 24px;
-            background-color: #ffffff;
+            border: 8px solid #006837;
+            position: relative;
         }
         .theme-creative-inner {
-            background: rgba(255, 255, 255, 0.94);
             position: absolute;
-            inset: 16px;
-            border-radius: 8px;
-            border: 1px dashed var(--cert-primary, #006c35);
+            inset: 10px;
+            border: 2px solid #008B8B;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 1;
         }
-        .theme-custom-bg { border: none !important; background: #ffffff; }
-        .theme-custom-bg::before, .theme-custom-bg::after { display: none !important; content: none !important; }
-
+        /* Print Styles */
         @media print {
-            @page { size: A4 landscape; margin: 0; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body * { visibility: hidden; }
-            #print-area, #print-area * { visibility: visible; }
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
             #print-area {
-                position: fixed; inset: 0; width: 100vw; height: 100vh;
-                background: white; z-index: 9999; display: block !important;
+                display: block !important;
             }
-            .print-page {
-                width: 297mm; height: 210mm; page-break-after: always;
-                display: flex; align-items: center; justify-content: center; padding: 0; margin: 0;
+            .print-cert-page {
+                width: 297mm;
+                height: 210mm;
+                page-break-after: always;
+                box-shadow: none !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                overflow: hidden;
             }
-            .print-page .cert-container {
-                width: 297mm !important; height: 210mm !important;
-                max-width: none !important; box-shadow: none !important; border-radius: 0 !important;
-            }
-        }
-        #toast-container {
-            position: fixed; bottom: 24px; left: 24px; z-index: 1000;
-            display: flex; flex-direction: column; gap: 10px;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 hidden px-5 py-3 rounded-xl shadow-xl text-white font-bold text-sm flex items-center gap-2 transition-all"></div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 border border-slate-100">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 bg-moe-green text-white rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-slate-800">تسجيل الدخول للوحة التحكم</h2>
+                <p class="text-xs text-slate-500 mt-1">أدخل بيانات الدخول لإدارة وتصميم وإصدار الشهادات</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">اسم المستخدم</label>
+                    <input type="text" id="login-username" placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-moe-green focus:outline-none text-sm">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-600 block mb-1">كلمة المرور</label>
+                    <input type="password" id="login-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-moe-green focus:outline-none text-sm">
+                </div>
+                <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-lg text-center"></div>
+                <button onclick="handleLogin()" class="w-full bg-moe-green hover:bg-moe-dark text-white font-bold py-2.5 rounded-xl transition shadow-sm">
+                    دخول للوحة التحكم
+                </button>
+                <button onclick="closeLoginModal()" class="w-full text-slate-500 hover:text-slate-800 font-bold py-1.5 text-xs">
+                    العودة لصفحة التحقق (متاحة للجميع)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <h3 class="text-lg font-extrabold text-slate-800 mb-3"><i class="fa-solid fa-key text-moe-green ml-2"></i>تغيير كلمة المرور</h3>
+            <div class="space-y-3">
+                <input type="text" id="new-username" placeholder="اسم المستخدم الجديد (اختياري)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                <input type="password" id="new-password" placeholder="كلمة المرور الجديدة" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                <div class="flex gap-2">
+                    <button onclick="saveNewCredentials()" class="flex-1 bg-moe-green text-white font-bold py-2 rounded-xl text-sm">حفظ</button>
+                    <button onclick="document.getElementById('password-modal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 rounded-xl text-sm font-bold text-slate-600">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-xl bg-moe-green flex items-center justify-center text-white shadow-md shadow-moe-green/20">
-                        <i class="fa-solid fa-certificate text-2xl text-moe-gold-light"></i>
-                    </div>
-                    <div>
-                        <h1 class="font-bold text-lg sm:text-xl text-slate-800 leading-tight">منصة إتقان للشهادات الذكية</h1>
-                        <p class="text-xs sm:text-sm text-moe-green font-medium">ثانوية ابن منظور بجدة • وزارة التعليم</p>
-                    </div>
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-moe-green text-white flex items-center justify-center text-lg shadow-sm">
+                    <i class="fa-solid fa-award"></i>
                 </div>
-
-                <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl">
-                    <button onclick="switchTab('designer')" id="tab-btn-designer" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all bg-white text-moe-green shadow-sm">
-                        <i class="fa-solid fa-wand-magic-sparkles ml-1.5"></i> تصميم وإصدار
-                    </button>
-                    <button onclick="switchTab('data')" id="tab-btn-data" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-moe-green">
-                        <i class="fa-solid fa-file-import ml-1.5"></i> استيراد البيانات
-                    </button>
-                    <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-moe-green">
-                        <i class="fa-solid fa-database ml-1.5"></i> الأرشيف (<span id="archive-count">0</span>)
-                    </button>
-                    <button onclick="switchTab('verify')" id="tab-btn-verify" class="tab-btn px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-moe-green">
-                        <i class="fa-solid fa-shield-check ml-1.5"></i> التحقق
-                    </button>
-                </nav>
-
-                <div class="flex items-center gap-2">
-                    <div id="cloud-status-badge" class="hidden lg:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full transition-all">
-                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="cloud-status-text">جاري الاتصال بالسحابة...</span>
-                    </div>
-                    <button id="btn-change-pass" onclick="openPasswordModal()" class="hidden text-xs font-bold text-slate-600 hover:text-moe-green bg-slate-100 hover:bg-green-50 px-3 py-1.5 rounded-full transition" title="تغيير كلمة المرور">
-                        <i class="fa-solid fa-key"></i>
-                    </button>
-                    <button id="btn-logout" onclick="logoutAdmin()" class="hidden text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">خروج</span>
-                    </button>
-                    <button id="btn-login-nav" onclick="showLoginScreen()" class="text-xs font-bold text-white bg-moe-green hover:bg-moe-green-dark px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-lock"></i> <span>دخول الإدارة</span>
-                    </button>
+                <div>
+                    <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">منصة إتقان للشهادات الذكية</h1>
+                    <p class="text-[11px] text-moe-green font-semibold">ثانوية ابن منظور بجدة • وزارة التعليم</p>
                 </div>
+            </div>
+
+            <!-- Main Tabs -->
+            <nav class="flex items-center bg-slate-100 p-1 rounded-2xl gap-1 overflow-x-auto">
+                <button onclick="switchTab('designer')" id="tab-btn-designer" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-moe-green shadow-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> تصميم وإصدار
+                </button>
+                <button onclick="switchTab('import')" id="tab-btn-import" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-moe-green">
+                    <i class="fa-solid fa-file-import"></i> استيراد البيانات
+                </button>
+                <button onclick="switchTab('archive')" id="tab-btn-archive" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-moe-green">
+                    <i class="fa-solid fa-box-archive"></i> الأرشيف (<span id="archive-count">0</span>)
+                </button>
+                <button onclick="switchTab('verify')" id="tab-btn-verify" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-moe-green">
+                    <i class="fa-solid fa-circle-check"></i> التحقق
+                </button>
+            </nav>
+
+            <!-- Status & Auth -->
+            <div class="flex items-center gap-2">
+                <span id="cloud-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> وضع محلي
+                </span>
+                <button onclick="openPasswordModal()" id="btn-change-pass" class="hidden text-xs font-bold text-slate-600 hover:text-moe-green px-2.5 py-1.5 rounded-lg border border-slate-200" title="تغيير كلمة المرور">
+                    <i class="fa-solid fa-key"></i>
+                </button>
+                <button onclick="handleLogout()" id="btn-logout" class="hidden text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-200" title="تسجيل الخروج">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+                <button onclick="openLoginModal()" id="btn-login" class="text-xs font-bold bg-moe-green text-white px-3 py-1.5 rounded-lg hover:bg-moe-dark">
+                    دخول الإدارة
+                </button>
             </div>
         </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <!-- ================= TAB 1: DESIGNER ================= -->
-        <section id="tab-designer" class="tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-4 space-y-4">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 no-print">
+
+        <!-- TAB 1: DESIGNER -->
+        <section id="tab-designer" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Controls Sidebar -->
+            <div class="lg:col-span-4 space-y-4 max-h-[82vh] overflow-y-auto pl-1">
+                
                 <!-- Themes -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <h3 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-2"><i class="fa-solid fa-palette text-moe-green"></i> قوالب التصميم</h3>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-palette text-moe-green"></i> اختر قالب الشهادة</h3>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setTheme('theme-royal')" data-theme="theme-royal" class="theme-selector border-2 border-moe-green bg-moe-green/5 rounded-xl p-2 text-xs font-bold">ملكي رسمي</button>
-                        <button onclick="setTheme('theme-modern')" data-theme="theme-modern" class="theme-selector border border-slate-200 rounded-xl p-2 text-xs font-bold">عصري هندسي</button>
-                        <button onclick="setTheme('theme-gold')" data-theme="theme-gold" class="theme-selector border border-slate-200 rounded-xl p-2 text-xs font-bold">ذهبي فاخر</button>
-                        <button onclick="setTheme('theme-creative')" data-theme="theme-creative" class="theme-selector border border-slate-200 rounded-xl p-2 text-xs font-bold">تعليمي إبداعي</button>
+                        <button onclick="setTheme('theme-royal')" class="theme-opt p-2.5 rounded-xl border-2 border-moe-green bg-green-50/40 text-xs font-bold text-slate-800 text-right transition">
+                            <div class="h-1.5 w-full rounded bg-gradient-to-l from-moe-green to-moe-gold mb-1.5"></div> رسمي ملكي
+                        </button>
+                        <button onclick="setTheme('theme-modern')" class="theme-opt p-2.5 rounded-xl border border-slate-200 hover:border-moe-teal text-xs font-bold text-slate-800 text-right transition">
+                            <div class="h-1.5 w-full rounded bg-gradient-to-l from-moe-teal to-emerald-400 mb-1.5"></div> عصري هندسي
+                        </button>
+                        <button onclick="setTheme('theme-gold')" class="theme-opt p-2.5 rounded-xl border border-slate-200 hover:border-moe-gold text-xs font-bold text-slate-800 text-right transition">
+                            <div class="h-1.5 w-full rounded bg-gradient-to-l from-moe-gold to-amber-300 mb-1.5"></div> ذهبي فاخر
+                        </button>
+                        <button onclick="setTheme('theme-creative')" class="theme-opt p-2.5 rounded-xl border border-slate-200 hover:border-moe-green text-xs font-bold text-slate-800 text-right transition">
+                            <div class="h-1.5 w-full rounded bg-gradient-to-l from-moe-dark to-moe-teal mb-1.5"></div> تعليمي مبتكر
+                        </button>
                     </div>
-                    <!-- Upload Custom BG Template -->
-                    <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xs font-bold text-slate-600">قالب مرفوع (صورة / PDF)</span>
-                            <span id="uploaded-templates-count" class="text-[10px] text-slate-400">0 قالب</span>
-                        </div>
-                        <input type="text" id="custom-bg-name-input" placeholder="اسم القالب (اختياري)" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5">
-                        <label class="block w-full text-center text-xs font-bold text-moe-teal bg-teal-50 hover:bg-teal-100 border border-dashed border-moe-teal/40 rounded-xl py-2 cursor-pointer transition">
-                            <i class="fa-solid fa-upload ml-1"></i> رفع صورة أو ملف PDF
-                            <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleCustomBgUpload(event)">
+                </div>
+
+                <!-- Upload Template (Image / PDF) -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-image text-moe-teal"></i> رفع نموذج شهادة جاهز (صورة أو PDF)</h3>
+                        <span id="uploaded-templates-count" class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-full text-slate-600">0 قالب</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="template-name-input" placeholder="اسم القالب (اختياري)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                        <label class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition flex items-center gap-1">
+                            <i class="fa-solid fa-upload"></i> رفع قالب
+                            <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleTemplateUpload(event)">
                         </label>
-                        <div id="custom-bg-status" class="hidden text-xs text-moe-teal text-center"></div>
-                        <div id="custom-bg-controls" class="hidden space-y-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                            <div class="flex items-center justify-between text-[11px]">
-                                <label class="font-bold text-slate-600">الملاءمة:</label>
-                                <select id="custom-bg-fit" onchange="updateCustomBgSettings()" class="text-[11px] border border-slate-200 rounded px-1.5 py-0.5">
-                                    <option value="cover">ملء الإطار</option>
-                                    <option value="contain">احتواء كامل</option>
-                                </select>
-                            </div>
-                            <div class="flex items-center justify-between text-[11px]">
-                                <label class="font-bold text-slate-600">الشفافية (<span id="custom-bg-opacity-val">100%</span>)</label>
-                                <input type="range" id="custom-bg-opacity" min="20" max="100" value="100" oninput="updateCustomBgSettings()" class="w-24 accent-moe-teal">
-                            </div>
-                            <label class="flex items-center gap-2 text-[11px] font-bold text-slate-600 cursor-pointer">
-                                <input type="checkbox" id="toggle-hide-default-border" checked onchange="updateCustomBgSettings()" class="accent-moe-teal"> إخفاء الإطار الافتراضي
-                            </label>
-                            <button onclick="clearActiveCustomBg()" class="w-full text-[11px] text-red-600 bg-red-50 hover:bg-red-100 rounded-lg py-1 font-bold">العودة للإطارات الافتراضية</button>
-                        </div>
-                        <div id="uploaded-templates-gallery" class="grid grid-cols-2 gap-2"></div>
                     </div>
+                    <div id="custom-bg-controls" class="hidden space-y-2 pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                            <span>شفافية الخلفية: <span id="bg-opacity-val">100</span>%</span>
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" id="hide-default-border" checked onchange="toggleDefaultBorder()"> إخفاء الإطار الافتراضي
+                            </label>
+                        </div>
+                        <input type="range" id="bg-opacity-slider" min="20" max="100" value="100" oninput="updateBgOpacity(this.value)" class="w-full accent-moe-teal">
+                        <div class="flex gap-2">
+                            <button onclick="setBgFit('cover')" class="flex-1 text-[11px] py-1 rounded border border-slate-200 hover:bg-slate-50 font-bold">ملء الإطار</button>
+                            <button onclick="setBgFit('contain')" class="flex-1 text-[11px] py-1 rounded border border-slate-200 hover:bg-slate-50 font-bold">احتواء كامل</button>
+                            <button onclick="clearCustomBg()" class="px-2.5 text-[11px] py-1 rounded bg-red-50 text-red-600 font-bold">إزالة</button>
+                        </div>
+                    </div>
+                    <div id="uploaded-templates-list" class="grid grid-cols-2 gap-2 max-h-28 overflow-y-auto pt-1">
+                        <div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد قوالب مرفوعة بعد</div>
+                    </div>
+                </div>
+
+                <!-- Static Fields, Logo & Signatures -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-building-columns text-moe-green"></i> البيانات الثابتة والتوقيعات</h3>
+                        <button onclick="addStaticField()" class="text-[11px] font-bold text-moe-green hover:underline">+ إضافة</button>
+                    </div>
+                    <div id="static-fields-container" class="space-y-1.5"></div>
+
+                    <!-- Custom Logo Upload -->
+                    <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                        <label class="text-[11px] font-bold text-slate-600 block">شعار وزارة التعليم / الجهة</label>
+                        <div class="flex gap-2">
+                            <label class="flex-1 text-center text-[11px] font-bold text-moe-green bg-green-50 hover:bg-green-100 border border-dashed border-moe-green/40 rounded-lg py-1.5 cursor-pointer transition">
+                                <i class="fa-solid fa-image ml-1"></i> رفع شعار مخصص (PNG)
+                                <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                            </label>
+                            <button onclick="resetDefaultLogo()" class="text-[11px] text-slate-500 hover:text-red-500 px-2.5 border border-slate-200 rounded-lg" title="استعادة شعار الوزارة المعتمد"><i class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Principal & Trainer Controls + Signatures -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                        <div class="bg-slate-50 p-2.5 rounded-xl space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-700 block">بيانات وتوقيع المدير</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" id="principal-title-input" value="مدير المدرسة" oninput="updateRoleField('principal')" placeholder="المسمى" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                                <input type="text" id="principal-name-input" value="أ. إبراهيم السحاري" oninput="updateRoleField('principal')" placeholder="الاسم" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                            </div>
+                            <div class="flex gap-1.5">
+                                <label class="flex-1 text-center text-[10px] font-bold text-moe-green bg-white border border-dashed border-moe-green/40 rounded-lg py-1 cursor-pointer">
+                                    <i class="fa-solid fa-signature ml-1"></i> رفع توقيع المدير
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleSignatureUpload(event, 'principal')">
+                                </label>
+                                <button onclick="clearSignature('principal')" class="text-[10px] text-red-500 px-2 bg-white border border-slate-200 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-2.5 rounded-xl space-y-1.5">
+                            <label class="text-[11px] font-bold text-slate-700 block">بيانات وتوقيع منفذ الدورة</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" id="trainer-title-input" value="منفذ الدورة" oninput="updateRoleField('trainer')" placeholder="المسمى (مثلاً: مدرب البرنامج)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                                <input type="text" id="trainer-name-input" value="أ. سهيل محمد أبو زهير" oninput="updateRoleField('trainer')" placeholder="الاسم" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                            </div>
+                            <div class="flex gap-1.5">
+                                <label class="flex-1 text-center text-[10px] font-bold text-moe-teal bg-white border border-dashed border-moe-teal/40 rounded-lg py-1 cursor-pointer">
+                                    <i class="fa-solid fa-signature ml-1"></i> رفع توقيع منفذ الدورة
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleSignatureUpload(event, 'trainer')">
+                                </label>
+                                <button onclick="clearSignature('trainer')" class="text-[10px] text-red-500 px-2 bg-white border border-slate-200 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certificate Content -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-pen-nib text-moe-green"></i> صيغة الشهادة</h3>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">عنوان الشهادة</label>
+                        <input type="text" id="cert-title-input" value="شهادة شكر وتقدير" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">نص الشهادة (المتغيرات: {الاسم} {الدور} {البرنامج} {التاريخ} {عدد_الساعات})</label>
+                        <textarea id="cert-body-input" rows="4" oninput="renderPreview()" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs leading-relaxed">تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور} / {الاسم} قد شارك بفاعلية في حضور برنامج "{البرنامج}" والذي أقيم بتاريخ {التاريخ}، بواقع {عدد_الساعات} ساعات تدريبية، متمنين له دوام التوفيق والنجاح.</textarea>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] font-bold text-slate-600">أسطر إضافية</span>
+                        <button onclick="addExtraLine()" class="text-[11px] font-bold text-moe-green hover:underline">+ إضافة سطر</button>
+                    </div>
+                    <div id="extra-lines-container" class="space-y-1.5"></div>
                 </div>
 
                 <!-- Fonts & Colors -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-font text-moe-green"></i> الخطوط والألوان</h3>
-                    <div>
-                        <label class="text-[11px] font-bold text-slate-600 block mb-1">نوع الخط</label>
-                        <select id="cert-font" onchange="renderPreview()" class="font-select-target w-full text-xs border border-slate-200 rounded-lg px-2.5 py-2"></select>
-                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="text-[11px] font-bold text-slate-600 block mb-1">حجم الخط (px)</label>
-                            <input type="number" id="cert-font-size" value="20" min="12" max="42" oninput="renderPreview()" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5">
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1">نوع الخط</label>
+                            <select id="cert-font" onchange="renderPreview()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs"></select>
                         </div>
-                        <div class="flex items-center gap-2 pt-5">
-                            <input type="color" id="color-primary" value="#006c35" oninput="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0" title="اللون الأساسي">
-                            <input type="color" id="color-secondary" value="#c5a059" oninput="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0" title="اللون الذهبي">
-                            <input type="color" id="color-accent" value="#0d9488" oninput="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0" title="اللون الثانوي">
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1">حجم النص: <span id="fsize-val">20</span>px</label>
+                            <input type="range" id="cert-font-size" min="14" max="30" value="20" oninput="document.getElementById('fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                     </div>
-                    <!-- Custom Fonts Upload -->
-                    <div class="pt-2 border-t border-slate-100 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[11px] font-bold text-slate-600">رفع خط مخصص (.ttf / .otf / .woff)</span>
-                            <span id="custom-fonts-count" class="text-[10px] text-slate-400">0 خط</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                            <span class="text-[11px] font-bold text-slate-600">اللون الأساسي</span>
+                            <input type="color" id="color-primary" value="#006837" onchange="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
                         </div>
-                        <input type="text" id="custom-font-name-input" placeholder="تسمية الخط (اختياري)" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5">
-                        <label class="block w-full text-center text-[11px] font-bold text-moe-green bg-green-50 hover:bg-green-100 border border-dashed border-moe-green/40 rounded-lg py-1.5 cursor-pointer transition">
-                            <i class="fa-solid fa-file-arrow-up ml-1"></i> اختيار ملف خط
-                            <input type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" onchange="handleCustomFontUpload(event)">
-                        </label>
-                        <div id="custom-fonts-list" class="space-y-1.5"></div>
+                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                            <span class="text-[11px] font-bold text-slate-600">اللون الثانوي</span>
+                            <input type="color" id="color-secondary" value="#C5A059" onchange="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
                     </div>
-                </div>
-
-                <!-- Wording -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-pen-nib text-moe-green"></i> صيغة الشهادة</h3>
-                    <select id="cert-title-select" onchange="updateTitleInput()" class="w-full text-xs border border-slate-200 rounded-lg px-2.5 py-1.5">
-                        <option value="شهادة شكر وتقدير">شهادة شكر وتقدير</option>
-                        <option value="شهادة حضور دورة تدريبية">شهادة حضور دورة تدريبية</option>
-                        <option value="شهادة تفوق وتميز">شهادة تفوق وتميز</option>
-                        <option value="custom">عنوان مخصص...</option>
-                    </select>
-                    <input type="text" id="cert-title-input" value="شهادة شكر وتقدير" oninput="renderPreview()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-1.5">
-                    <div class="flex flex-wrap gap-1">
-                        <button onclick="insertVar('{الاسم}')" class="text-[10px] bg-slate-100 hover:bg-moe-green hover:text-white px-2 py-1 rounded font-bold transition">{الاسم}</button>
-                        <button onclick="insertVar('{الدور}')" class="text-[10px] bg-slate-100 hover:bg-moe-green hover:text-white px-2 py-1 rounded font-bold transition">{الدور}</button>
-                        <button onclick="insertVar('{البرنامج}')" class="text-[10px] bg-slate-100 hover:bg-moe-green hover:text-white px-2 py-1 rounded font-bold transition">{البرنامج}</button>
-                        <button onclick="insertVar('{التاريخ}')" class="text-[10px] bg-slate-100 hover:bg-moe-green hover:text-white px-2 py-1 rounded font-bold transition">{التاريخ}</button>
-                        <button onclick="insertVar('{عدد_الساعات}')" class="text-[10px] bg-slate-100 hover:bg-moe-green hover:text-white px-2 py-1 rounded font-bold transition">{عدد_الساعات}</button>
-                    </div>
-                    <textarea id="cert-body-input" rows="3" oninput="renderPreview()" class="w-full text-xs border border-slate-200 rounded-lg p-2.5 leading-relaxed">تشهد إدارة ثانوية ابن منظور بجدة بأن {الدور} {الاسم} قد شارك بفاعلية في برنامج {البرنامج} وذلك بتاريخ {التاريخ} ولمدة {عدد_الساعات}، متمنين له دوام التوفيق والنجاح.</textarea>
-                    <button onclick="addExtraLine()" class="text-[11px] font-bold text-moe-teal hover:underline"><i class="fa-solid fa-plus ml-1"></i> إضافة سطر نصي إضافي</button>
-                    <div id="extra-lines-container" class="space-y-1.5"></div>
-                </div>
-
-                <!-- Static Fields -->
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-                    <div class="flex justify-between items-center">
-                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-building-columns text-moe-green"></i> البيانات الثابتة</h3>
-                        <button onclick="addStaticField()" class="text-[11px] font-bold text-moe-green hover:underline">+ إضافة</button>
-                    </div>
-                    <div id="static-fields-container" class="space-y-1.5"></div>
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-600 pt-2 border-t border-slate-100 cursor-pointer">
-                        <input type="checkbox" id="toggle-qr" checked onchange="renderPreview()" class="accent-moe-green"> تضمين رمز التحقق QR
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+                        <input type="checkbox" id="toggle-qr" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رمز التحقق الإلكتروني (QR Code)
                     </label>
+                    <!-- Custom Font Upload -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <label class="text-[11px] font-bold text-slate-600 block">رفع خط مخصص (.ttf, .otf, .woff)</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="custom-font-name" placeholder="اسم الخط" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                            <label class="bg-slate-800 text-white text-xs font-bold px-3 py-1 rounded-lg cursor-pointer hover:bg-slate-900">
+                                رفع خط
+                                <input type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" onchange="handleFontUpload(event)">
+                            </label>
+                        </div>
+                        <div id="custom-fonts-list" class="space-y-1"></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Live Preview Column -->
+            <!-- Live Preview Area -->
             <div class="lg:col-span-8 space-y-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
-                    <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-                        <label class="text-xs font-bold text-slate-600 shrink-0">معاينة باسم:</label>
-                        <select id="preview-recipient-select" onchange="selectPreviewRecipient()" class="flex-1 text-xs border border-slate-200 rounded-lg px-2.5 py-2"></select>
+                <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-600">معاينة المستفيد:</span>
+                        <select id="preview-recipient-select" onchange="renderPreview()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 min-w-[200px]"></select>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button onclick="issueCurrentCertificate()" class="bg-moe-green hover:bg-moe-green-dark text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-check ml-1"></i> إصدار وحفظ</button>
-                        <button onclick="downloadCurrentPNG()" class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-image ml-1"></i> حفظ PNG</button>
-                        <button onclick="printSingleCertificate()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-print ml-1"></i> طباعة / PDF</button>
+                        <button onclick="issueCurrentCertificate()" class="bg-moe-green hover:bg-moe-dark text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-circle-check"></i> إصدار وحفظ
+                        </button>
+                        <button onclick="downloadAsPNG()" class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-download"></i> صورة PNG
+                        </button>
+                        <button onclick="printCurrent()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-print"></i> طباعة / PDF
+                        </button>
                     </div>
                 </div>
 
-                <div class="bg-slate-200/70 p-4 sm:p-6 rounded-3xl overflow-x-auto">
-                    <div id="live-certificate" class="cert-container theme-royal flex flex-col justify-between p-6 sm:p-10 text-center select-none"></div>
+                <!-- The Certificate -->
+                <div class="bg-slate-200/70 p-3 sm:p-6 rounded-3xl overflow-x-auto">
+                    <div id="certificate-preview" class="cert-canvas theme-royal"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ================= TAB 2: DATA IMPORT ================= -->
-        <section id="tab-data" class="tab-content hidden space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <label class="bg-white border-2 border-dashed border-moe-green/30 hover:border-moe-green rounded-2xl p-5 text-center cursor-pointer transition">
-                    <i class="fa-solid fa-file-excel text-3xl text-moe-green mb-2"></i>
-                    <div class="font-bold text-sm text-slate-800">استيراد Excel / CSV</div>
-                    <div class="text-xs text-slate-500 mt-1">الأعمدة: الاسم، الدور، البريد، البرنامج، التاريخ، الساعات</div>
-                    <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
-                </label>
-                <label class="bg-white border-2 border-dashed border-moe-teal/30 hover:border-moe-teal rounded-2xl p-5 text-center cursor-pointer transition">
-                    <i class="fa-solid fa-camera text-3xl text-moe-teal mb-2"></i>
-                    <div class="font-bold text-sm text-slate-800">استخراج من صورة (OCR)</div>
-                    <div class="text-xs text-slate-500 mt-1">قراءة الأسماء تلقائياً من صورة كشف</div>
-                    <input type="file" accept="image/*" class="hidden" onchange="handleOCRImport(event)">
-                    <div id="ocr-status" class="hidden text-xs font-bold text-moe-teal mt-2"></div>
-                </label>
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-center gap-2">
-                    <button onclick="addEmptyRecipientRow()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition"><i class="fa-solid fa-plus ml-1"></i> إضافة صف يدوي</button>
-                    <button onclick="issueAllRecipients()" class="w-full bg-moe-green hover:bg-moe-green-dark text-white text-xs font-bold py-2.5 rounded-xl transition"><i class="fa-solid fa-bolt ml-1"></i> إصدار وحفظ الكل (<span id="recipients-count">0</span>)</button>
-                    <button onclick="clearRecipientsTable()" class="w-full text-red-600 hover:bg-red-50 text-xs font-bold py-1.5 rounded-xl transition">تفريغ الجدول</button>
+        <!-- TAB 2: IMPORT DATA -->
+        <section id="tab-import" class="hidden space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Excel / CSV Import -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-excel text-emerald-600"></i> استيراد من Excel أو CSV</h3>
+                    <p class="text-xs text-slate-500">الأعمدة المدعومة: الاسم، الدور (المعلم/الطالب)، البرنامج، التاريخ، عدد الساعات، البريد الإلكتروني.</p>
+                    <label class="block text-center border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 cursor-pointer transition">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-emerald-600 mb-2"></i>
+                        <div class="text-sm font-bold text-slate-700">اضغط لاختيار ملف Excel / CSV</div>
+                        <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+                    </label>
+                </div>
+
+                <!-- Manual Add -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-user-plus text-moe-green"></i> إضافة مشارك يدوياً</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="m-name" placeholder="اسم المستفيد" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <input type="text" id="m-role" value="المعلم" placeholder="الدور (المعلم/الطالب)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <input type="text" id="m-program" placeholder="اسم البرنامج / الدورة" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <input type="text" id="m-date" value="1447/06/15 هـ" placeholder="التاريخ" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <input type="text" id="m-hours" value="4" placeholder="عدد الساعات" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                        <input type="email" id="m-email" placeholder="البريد الإلكتروني (اختياري)" class="col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                    </div>
+                    <button onclick="addManualRecipient()" class="w-full bg-moe-green hover:bg-moe-dark text-white font-bold py-2 rounded-xl text-xs">إضافة للقائمة</button>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Recipients Table -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-800">قائمة المشاركين (<span id="recipients-count">0</span>)</h3>
+                    <div class="flex gap-2">
+                        <button onclick="issueAllRecipients()" class="bg-moe-green hover:bg-moe-dark text-white text-xs font-bold px-4 py-2 rounded-xl"><i class="fa-solid fa-layer-group ml-1"></i> إصدار جميع الشهادات</button>
+                        <button onclick="printAllRecipients()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl"><i class="fa-solid fa-print ml-1"></i> طباعة الكل دفعة واحدة</button>
+                    </div>
+                </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-right text-sm">
-                        <thead class="bg-slate-50 text-slate-600 font-bold text-xs">
-                            <tr>
-                                <th class="p-3">#</th>
-                                <th class="p-3">الاسم</th>
-                                <th class="p-3">الدور</th>
-                                <th class="p-3">البريد الإلكتروني</th>
-                                <th class="p-3">البرنامج</th>
-                                <th class="p-3">التاريخ</th>
-                                <th class="p-3">الساعات</th>
-                                <th class="p-3 text-center">حذف</th>
+                    <table class="w-full text-xs text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 border-b">
+                                <th class="p-2.5">#</th>
+                                <th class="p-2.5">الاسم</th>
+                                <th class="p-2.5">الدور</th>
+                                <th class="p-2.5">البرنامج</th>
+                                <th class="p-2.5">التاريخ</th>
+                                <th class="p-2.5">الساعات</th>
+                                <th class="p-2.5">البريد</th>
+                                <th class="p-2.5">إجراء</th>
                             </tr>
                         </thead>
-                        <tbody id="recipients-tbody" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="recipients-tbody"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ================= TAB 3: ARCHIVE ================= -->
-        <section id="tab-archive" class="tab-content hidden space-y-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap gap-3 justify-between items-center">
-                <div class="flex flex-wrap gap-2 flex-1">
-                    <input type="text" id="archive-search" oninput="renderArchive()" placeholder="ابحث بالاسم أو الرقم المرجعي..." class="text-xs border border-slate-200 rounded-xl px-3.5 py-2 flex-1 min-w-[200px]">
-                    <select id="archive-filter-type" onchange="renderArchive()" class="text-xs border border-slate-200 rounded-xl px-3 py-2">
-                        <option value="all">جميع الأنواع</option>
-                        <option value="شهادة شكر وتقدير">شهادة شكر وتقدير</option>
-                        <option value="شهادة حضور دورة تدريبية">شهادة حضور دورة تدريبية</option>
-                        <option value="شهادة تفوق وتميز">شهادة تفوق وتميز</option>
-                    </select>
+        <!-- TAB 3: ARCHIVE -->
+        <section id="tab-archive" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-box-archive text-moe-green"></i> أرشيف الشهادات المصدرة</h3>
+                    <div class="flex gap-2">
+                        <input type="text" id="archive-search" oninput="renderArchive()" placeholder="ابحث بالاسم أو الرقم المرجعي..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-56">
+                        <button onclick="sendAllEmails()" class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-envelope ml-1"></i> إرسال الكل بالبريد</button>
+                    </div>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="sendAllEmails()" class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-paper-plane ml-1"></i> إرسال الكل بالبريد</button>
-                    <button onclick="printAllArchived()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-print ml-1"></i> طباعة الكل</button>
-                    <button onclick="exportBackupJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl transition"><i class="fa-solid fa-download ml-1"></i> نسخة احتياطية</button>
-                    <button onclick="clearArchive()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3.5 py-2 rounded-xl transition">مسح الكل</button>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-right text-sm">
-                        <thead class="bg-slate-50 text-slate-600 font-bold text-xs">
-                            <tr>
-                                <th class="p-3.5">الرقم المرجعي</th>
-                                <th class="p-3.5">اسم المستفيد</th>
-                                <th class="p-3.5">نوع الشهادة</th>
-                                <th class="p-3.5">البرنامج</th>
-                                <th class="p-3.5">تاريخ الإصدار</th>
-                                <th class="p-3.5 text-center">الإجراءات</th>
+                    <table class="w-full text-xs text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 border-b">
+                                <th class="p-2.5">الرقم المرجعي</th>
+                                <th class="p-2.5">الاسم</th>
+                                <th class="p-2.5">البرنامج</th>
+                                <th class="p-2.5">التاريخ</th>
+                                <th class="p-2.5">البريد</th>
+                                <th class="p-2.5">الحالة</th>
+                                <th class="p-2.5">إجراءات</th>
                             </tr>
                         </thead>
-                        <tbody id="archive-tbody" class="divide-y divide-slate-100"></tbody>
+                        <tbody id="archive-tbody"></tbody>
                     </table>
                 </div>
-                <div id="archive-empty" class="text-center py-12 text-slate-400 hidden">
-                    <i class="fa-solid fa-folder-open text-4xl mb-3 block"></i>
-                    <p class="text-sm font-bold">لا توجد شهادات محفوظة في الأرشيف بعد</p>
-                </div>
-            </div>
-
-            <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 flex items-center gap-3 text-xs text-teal-900">
-                <i class="fa-solid fa-cloud-check text-lg text-moe-teal"></i>
-                <span><strong>المزامنة السحابية الفورية:</strong> يتم حفظ جميع الشهادات والإعدادات الثابتة تلقائياً في قاعدة البيانات السحابية لتظهر فوراً على جميع أجهزتك وجوالك مع إمكانية التحقق الإلكتروني منها من أي مكان.</span>
             </div>
         </section>
 
-        <!-- ================= TAB 4: VERIFICATION ================= -->
-        <section id="tab-verify" class="tab-content hidden max-w-2xl mx-auto py-6">
-            <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center">
-                <div class="w-16 h-16 bg-moe-green/10 text-moe-green rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+        <!-- TAB 4: VERIFY -->
+        <section id="tab-verify" class="hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm text-center space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-green-50 text-moe-green flex items-center justify-center mx-auto text-3xl">
                     <i class="fa-solid fa-shield-check"></i>
                 </div>
-                <h2 class="text-xl font-bold text-slate-800 mb-2">التحقق الإلكتروني من الشهادة</h2>
-                <p class="text-sm text-slate-500 mb-6">أدخل الرقم المرجعي المطبوع أسفل الشهادة أو بجانب رمز QR للتحقق من صحتها وموثوقيتها.</p>
-                <div class="flex gap-2 mb-6">
-                    <input type="text" id="verify-input" placeholder="مثال: IMN-2026-1042" class="flex-1 text-center font-mono font-bold tracking-wider uppercase bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-moe-green">
-                    <button onclick="verifyCertificate()" class="bg-moe-green hover:bg-moe-green-dark text-white font-bold px-6 rounded-xl transition">تحقق</button>
+                <h2 class="text-xl font-extrabold text-slate-800">التحقق الإلكتروني من صحة الشهادة</h2>
+                <p class="text-xs text-slate-500">أدخل الرقم المرجعي المطبوع أسفل الشهادة للتأكد من اعتمادها ومطابقتها في السجلات.</p>
+                <div class="flex gap-2 max-w-md mx-auto">
+                    <input type="text" id="verify-input" placeholder="مثال: IMN-2026-1001" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-center font-mono focus:border-moe-green focus:outline-none">
+                    <button onclick="verifyCertificate()" class="bg-moe-green hover:bg-moe-dark text-white font-bold px-6 py-2.5 rounded-xl text-sm">تحقق</button>
                 </div>
-                <div id="verify-result" class="hidden text-right rounded-2xl p-5 border"></div>
+                <div id="verify-result" class="hidden text-right mt-4 p-4 rounded-2xl"></div>
             </div>
         </section>
 
-        <!-- ================= ADMIN LOGIN SCREEN ================= -->
-        <section id="login-screen" class="hidden max-w-md mx-auto py-10">
-            <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-lg text-center">
-                <div class="w-16 h-16 bg-moe-green text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-md shadow-moe-green/20">
-                    <i class="fa-solid fa-user-shield text-moe-gold-light"></i>
-                </div>
-                <h2 class="text-xl font-bold text-slate-800 mb-1">تسجيل الدخول للوحة التحكم</h2>
-                <p class="text-xs text-slate-500 mb-6">مخصص لإدارة ثانوية ابن منظور بجدة لإصدار وإدارة الشهادات</p>
-                <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-right">
-                    <div>
-                        <label class="text-xs font-bold text-slate-700 block mb-1.5">اسم المستخدم</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-user absolute right-3.5 top-3 text-slate-400 text-sm"></i>
-                            <input type="text" id="login-username" required placeholder="أدخل اسم المستخدم" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 focus:outline-none focus:border-moe-green" dir="ltr">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-xs font-bold text-slate-700 block mb-1.5">كلمة المرور</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-lock absolute right-3.5 top-3 text-slate-400 text-sm"></i>
-                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 focus:outline-none focus:border-moe-green" dir="ltr">
-                        </div>
-                    </div>
-                    <div id="login-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5 text-center">
-                        اسم المستخدم أو كلمة المرور غير صحيحة
-                    </div>
-                    <button type="submit" class="w-full bg-moe-green hover:bg-moe-green-dark text-white font-bold py-3 rounded-xl transition shadow-md shadow-moe-green/20 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket"></i> دخول للوحة التحكم
-                    </button>
-                </form>
-                <div class="mt-5 pt-4 border-t border-slate-100">
-                    <button onclick="switchTab('verify')" class="text-xs font-bold text-moe-teal hover:underline">
-                        <i class="fa-solid fa-shield-check ml-1"></i> التحقق من صحة شهادة (متاح للجميع)
-                    </button>
-                </div>
-            </div>
-        </section>
     </main>
 
-    <!-- Change Password Modal -->
-    <div id="password-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-3xl p-6 w-full max-w-sm border border-slate-200 shadow-2xl">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-key text-moe-green"></i> تغيير كلمة المرور</h3>
-                <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="saveNewPassword(event)" class="space-y-3">
-                <div>
-                    <label class="text-xs font-bold text-slate-600 block mb-1">اسم المستخدم الجديد</label>
-                    <input type="text" id="new-admin-user" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-moe-green" dir="ltr">
-                </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-600 block mb-1">كلمة المرور الجديدة</label>
-                    <input type="password" id="new-admin-pass" required minlength="6" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-moe-green" dir="ltr">
-                </div>
-                <button type="submit" class="w-full bg-moe-green hover:bg-moe-green-dark text-white text-sm font-bold py-2.5 rounded-xl transition mt-2">حفظ التعديلات</button>
-            </form>
-        </div>
-    </div>
-
+    <!-- Hidden Print Area -->
     <div id="print-area" class="hidden"></div>
-    <div id="toast-container"></div>
 
-    <!-- Firebase Cloud Sync -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'itqan-ibnmanzour-certs';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        let db = null, auth = null, currentUser = null, isCloudReady = false;
-
-        function setCloudStatus(status, text) {
-            const badge = document.getElementById('cloud-status-badge');
-            const dot = document.getElementById('cloud-status-dot');
-            const label = document.getElementById('cloud-status-text');
-            if (!badge || !dot || !label) return;
-            label.textContent = text;
-            if (status === 'connected') {
-                badge.className = 'hidden lg:flex items-center gap-2 text-xs text-moe-green bg-green-50 border border-green-200 px-3 py-1.5 rounded-full transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-moe-green';
-            } else if (status === 'syncing') {
-                badge.className = 'hidden lg:flex items-center gap-2 text-xs text-moe-teal bg-teal-50 border border-teal-200 px-3 py-1.5 rounded-full transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-moe-teal animate-pulse';
-            } else {
-                badge.className = 'hidden lg:flex items-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-full transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-            }
-        }
-
-        async function initCloud() {
-            if (!firebaseConfig) { setCloudStatus('offline', 'وضع محلي (بدون سحابة)'); return; }
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-                else await signInAnonymously(auth);
-                currentUser = auth.currentUser;
-                if (!currentUser) return;
-                isCloudReady = true;
-                setCloudStatus('connected', 'متصل بالسحابة • مزامنة فورية');
-
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'certificates'), (snapshot) => {
-                    const cloudCerts = [];
-                    snapshot.forEach(docSnap => cloudCerts.push(docSnap.data()));
-                    cloudCerts.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    if (!window.state) window.state = {};
-                    window.state.archive = cloudCerts;
-                    localStorage.setItem('itqan_archive', JSON.stringify(cloudCerts));
-                    if (typeof window.updateArchiveCount === 'function') window.updateArchiveCount();
-                    if (typeof window.renderArchive === 'function') window.renderArchive();
-                });
-
-                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general'), (docSnap) => {
-                    if (docSnap.exists() && Array.isArray(docSnap.data().staticFields) && window.state) {
-                        window.state.staticFields = docSnap.data().staticFields;
-                        if (typeof window.renderStaticFieldsEditor === 'function') window.renderStaticFieldsEditor();
-                        if (typeof window.renderPreview === 'function') window.renderPreview();
-                    }
-                });
-            } catch (err) { setCloudStatus('offline', 'وضع محلي (تعذر الاتصال)'); }
-        }
-
-        window.cloudSync = {
-            saveCertificate: async (certRecord) => {
-                if (!isCloudReady || !currentUser || !db) return;
-                setCloudStatus('syncing', 'جاري الحفظ السحابي...');
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'certificates', certRecord.refNo), { ...certRecord, timestamp: Date.now() });
-                setCloudStatus('connected', 'متصل بالسحابة • مزامنة فورية');
-            },
-            deleteCertificate: async (refNo) => {
-                if (!isCloudReady || !currentUser || !db) return;
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'certificates', refNo));
-            },
-            saveSettings: async (staticFields) => {
-                if (!isCloudReady || !currentUser || !db) return;
-                setCloudStatus('syncing', 'جاري حفظ الإعدادات...');
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general'), { staticFields, updatedAt: Date.now() }, { merge: true });
-                setCloudStatus('connected', 'متصل بالسحابة • مزامنة فورية');
-            }
-        };
-        initCloud();
-    </script>
-
-    <!-- Main App Script -->
     <script>
+        // شعار وزارة التعليم السعودي المعتمد (فيكتور SVG بدون خلفية وبأعلى دقة للطباعة والعرض)
+        const defaultMoeLogoSVG = `<svg viewBox="0 0 360 220" class="h-16 sm:h-20 w-auto mx-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="moeGradOfficial" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1E8285"/>
+                    <stop offset="50%" stop-color="#22967D"/>
+                    <stop offset="100%" stop-color="#379D66"/>
+                </linearGradient>
+            </defs>
+            <!-- نقاط شعار وزارة التعليم المعتمد (الكتاب المفتوح) -->
+            <g fill="url(#moeGradOfficial)">
+                <circle cx="48" cy="30" r="10.5"/>
+                <circle cx="75" cy="32" r="9.5"/>
+                <circle cx="100" cy="38" r="8.8"/>
+                <circle cx="123" cy="48" r="7.8"/>
+                <circle cx="144" cy="60" r="6.8"/>
+                <circle cx="163" cy="72" r="5.5"/>
+                <circle cx="197" cy="72" r="5.5"/>
+                <circle cx="216" cy="60" r="6.8"/>
+                <circle cx="237" cy="48" r="7.8"/>
+                <circle cx="260" cy="38" r="8.8"/>
+                <circle cx="285" cy="32" r="9.5"/>
+                <circle cx="312" cy="30" r="10.5"/>
+                <circle cx="48" cy="56" r="9.2"/>
+                <circle cx="75" cy="59" r="8.5"/>
+                <circle cx="100" cy="65" r="7.8"/>
+                <circle cx="124" cy="74" r="6.8"/>
+                <circle cx="145" cy="84" r="5.8"/>
+                <circle cx="164" cy="94" r="4.8"/>
+                <circle cx="180" cy="86" r="4.5"/>
+                <circle cx="196" cy="94" r="4.8"/>
+                <circle cx="215" cy="84" r="5.8"/>
+                <circle cx="236" cy="74" r="6.8"/>
+                <circle cx="260" cy="65" r="7.8"/>
+                <circle cx="285" cy="59" r="8.5"/>
+                <circle cx="312" cy="56" r="9.2"/>
+                <circle cx="48" cy="80" r="7.8"/>
+                <circle cx="76" cy="83" r="7"/>
+                <circle cx="102" cy="89" r="6.2"/>
+                <circle cx="126" cy="97" r="5.2"/>
+                <circle cx="147" cy="106" r="4.4"/>
+                <circle cx="180" cy="112" r="4.2"/>
+                <circle cx="213" cy="106" r="4.4"/>
+                <circle cx="234" cy="97" r="5.2"/>
+                <circle cx="258" cy="89" r="6.2"/>
+                <circle cx="284" cy="83" r="7"/>
+                <circle cx="312" cy="80" r="7.8"/>
+            </g>
+            <text x="180" y="168" text-anchor="middle" fill="url(#moeGradOfficial)" font-size="44" font-weight="700" font-family="Tajawal, Cairo, sans-serif">وزارة التعليم</text>
+            <text x="180" y="203" text-anchor="middle" fill="url(#moeGradOfficial)" font-size="25" font-weight="400" font-family="Cairo, Arial, sans-serif" letter-spacing="0.5">Ministry of Education</text>
+        </svg>`;
+
+        const BUILTIN_FONTS = [
+            { name: 'تجوال (Tajawal)', value: "'Tajawal', sans-serif" },
+            { name: 'القاهرة (Cairo)', value: "'Cairo', sans-serif" },
+            { name: 'أميري (Amiri)', value: "'Amiri', serif" },
+            { name: 'ريم كوفي (Reem Kufi)', value: "'Reem Kufi', sans-serif" },
+            { name: 'عارف رقعة (Aref Ruqaa)', value: "'Aref Ruqaa', serif" },
+            { name: 'نسخ رسمي (Noto Naskh Arabic)', value: "'Noto Naskh Arabic', serif" },
+            { name: 'المراعي (Almarai)', value: "'Almarai', sans-serif" },
+            { name: 'المسيري (El Messiri)', value: "'El Messiri', sans-serif" },
+            { name: 'شانجا (Changa)', value: "'Changa', sans-serif" },
+            { name: 'مرحي (Marhey)', value: "'Marhey', sans-serif" },
+            { name: 'لاليزار (Lalezar)', value: "'Lalezar', cursive" },
+            { name: 'شهرزاد (Scheherazade New)', value: "'Scheherazade New', serif" },
+            { name: 'الإسكندرية (Alexandria)', value: "'Alexandria', sans-serif" },
+            { name: 'IBM Plex Sans Arabic', value: "'IBM Plex Sans Arabic', sans-serif" }
+        ];
+
+        const UPLOADED_TEMPLATES_KEY = 'itqan_uploaded_templates';
+        const CUSTOM_FONTS_KEY = 'itqan_custom_fonts';
+
+        // Application State
         window.state = {
-            theme: 'theme-royal', logo: null, sigPrincipal: null, sigTrainer: null,
-            customBg: null, customBgFit: 'cover', customBgOpacity: 100, hideDefaultBorder: true,
+            theme: 'theme-royal',
+            logo: null,
+            sigPrincipal: null,
+            sigTrainer: null,
+            customBg: null,
+            customBgFit: 'cover',
+            customBgOpacity: 100,
+            hideDefaultBorder: true,
             uploadedTemplates: [],
+            customFonts: [],
             staticFields: [
                 { id: 'f1', label: 'المملكة العربية السعودية', visible: true },
                 { id: 'f2', label: 'وزارة التعليم', visible: true },
                 { id: 'f3', label: 'الإدارة العامة للتعليم بمحافظة جدة', visible: true },
                 { id: 'f4', label: 'ثانوية ابن منظور', visible: true },
-                { id: 'f5', label: 'مدير المدرسة: أ. إبراهيم السحاري', visible: true, role: 'principal' },
-                { id: 'f6', label: 'منفذ الدورة: أ. سهيل محمد أبو زهير', visible: true, role: 'trainer' },
+                { id: 'f_principal', label: 'مدير المدرسة: أ. إبراهيم السحاري', visible: true, role: 'principal' },
+                { id: 'f_trainer', label: 'منفذ الدورة: أ. سهيل محمد أبو زهير', visible: true, role: 'trainer' }
             ],
-            extraLines: [],
+            extraLines: ['سائلين الله له دوام التوفيق والسداد.'],
             recipients: [
-                { id: 'r1', name: 'أحمد عبدالله الغامدي', role: 'المعلم', email: 'ahmad@example.com', program: 'توظيف الذكاء الاصطناعي في التعليم', date: '1447/06/15 هـ', hours: '4 ساعات تدريبية' },
-                { id: 'r2', name: 'محمد سالم الحربي', role: 'الطالب', email: 'm.harbi@example.com', program: 'التميز الدراسي والانضباط', date: '1447/06/20 هـ', hours: 'فصل دراسي كامل' }
+                { name: 'أحمد عبدالله الغامدي', role: 'المعلم', program: 'توظيف الذكاء الاصطناعي في التعليم', date: '1447/06/15 هـ', hours: '4', email: '' }
             ],
             archive: JSON.parse(localStorage.getItem('itqan_archive') || '[]'),
-            currentPreview: { refNo: 'IMN-2026-DEMO', name: 'أحمد عبدالله الغامدي', role: 'المعلم', program: 'توظيف الذكاء الاصطناعي في التعليم', date: '1447/06/15 هـ', hours: '4 ساعات تدريبية' }
+            isAuthenticated: sessionStorage.getItem('itqan_auth') === '1'
         };
 
-        const defaultMoeLogoSVG = `<svg viewBox="0 0 120 120" class="h-16 w-16 mx-auto" xmlns="http://www.w3.org/2000/svg"><circle cx="60" cy="60" r="54" fill="none" stroke="#006c35" stroke-width="3"/><circle cx="60" cy="60" r="46" fill="none" stroke="#c5a059" stroke-width="1.5" stroke-dasharray="4 3"/><text x="60" y="56" text-anchor="middle" fill="#006c35" font-size="14" font-weight="bold" font-family="Tajawal, sans-serif">وزارة</text><text x="60" y="74" text-anchor="middle" fill="#c5a059" font-size="14" font-weight="bold" font-family="Tajawal, sans-serif">التعليم</text></svg>`;
-
-        const builtInFonts = [
-            { name: 'أميري (كلاسيكي رسمي)', family: "'Amiri', serif" },
-            { name: 'تجوال (عصري)', family: "'Tajawal', sans-serif" },
-            { name: 'القاهرة (Cairo)', family: "'Cairo', sans-serif" },
-            { name: 'ريم كوفي (Reem Kufi)', family: "'Reem Kufi', sans-serif" },
-            { name: 'عارف رقعة (Aref Ruqaa)', family: "'Aref Ruqaa', serif" },
-            { name: 'نسخ رسمي (Noto Naskh Arabic)', family: "'Noto Naskh Arabic', serif" },
-            { name: 'المراعي (Almarai)', family: "'Almarai', sans-serif" },
-            { name: 'المسيري (El Messiri)', family: "'El Messiri', sans-serif" },
-            { name: 'شانجا (Changa)', family: "'Changa', sans-serif" },
-            { name: 'مرحي (Marhey)', family: "'Marhey', cursive" },
-            { name: 'لاليزار (Lalezar)', family: "'Lalezar', cursive" },
-            { name: 'نستعليق (Gulzar)', family: "'Gulzar', serif" },
-            { name: 'شهرزاد (نسخ تقليدي)', family: "'Scheherazade New', serif" },
-            { name: 'الإسكندرية (Alexandria)', family: "'Alexandria', sans-serif" },
-            { name: 'آي بي إم عربي (IBM Plex)', family: "'IBM Plex Sans Arabic', sans-serif" }
-        ];
-
-        const CUSTOM_FONTS_STORAGE_KEY = 'itqan_custom_fonts_v1';
-        let customFonts = [];
-
-        async function loadSavedCustomFonts() {
-            try { customFonts = JSON.parse(localStorage.getItem(CUSTOM_FONTS_STORAGE_KEY) || '[]'); for (const f of customFonts) await registerFontFace(f.id, f.name, f.dataUrl); } catch (e) { customFonts = []; }
-            populateFontSelects(); renderCustomFontsList();
-        }
-        async function registerFontFace(id, displayName, dataUrl) {
-            try { const ff = new FontFace(id, `url(${dataUrl})`); await ff.load(); document.fonts.add(ff); return true; } catch (e) { return false; }
-        }
-        function handleCustomFontUpload(event) {
-            const file = event.target.files[0]; if (!file) return;
-            const nameInput = document.getElementById('custom-font-name-input');
-            const displayName = (nameInput && nameInput.value.trim()) || file.name.replace(/\.(ttf|otf|woff2?)$/i, '').trim() || 'خط مخصص';
-            const fontId = 'CustomFont_' + Date.now();
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                if (!(await registerFontFace(fontId, displayName, e.target.result))) return showToast('تعذر تحميل ملف الخط', 'error');
-                customFonts.unshift({ id: fontId, name: displayName, dataUrl: e.target.result });
-                try { localStorage.setItem(CUSTOM_FONTS_STORAGE_KEY, JSON.stringify(customFonts)); } catch (err) {}
-                if (nameInput) nameInput.value = ''; event.target.value = '';
-                populateFontSelects(`'${fontId}', 'Tajawal', sans-serif`); renderCustomFontsList(); renderPreview();
-                showToast(`تم رفع وتفعيل الخط "${displayName}"`, 'success');
-            };
-            reader.readAsDataURL(file);
-        }
-        function populateFontSelects(selectValue = null) {
-            document.querySelectorAll('.font-select-target').forEach(sel => {
-                const prev = selectValue || sel.value || "'Amiri', serif";
-                let html = customFonts.length ? `<optgroup label="الخطوط المرفوعة">${customFonts.map(f => `<option value="'${f.id}', 'Tajawal', sans-serif">★ ${f.name}</option>`).join('')}</optgroup>` : '';
-                html += `<optgroup label="الخطوط العربية الجاهزة">${builtInFonts.map(f => `<option value="${f.family}">${f.name}</option>`).join('')}</optgroup>`;
-                sel.innerHTML = html; sel.value = prev; if (!sel.value) sel.value = "'Amiri', serif";
-            });
-        }
-        function renderCustomFontsList() {
-            const c = document.getElementById('custom-fonts-list'), b = document.getElementById('custom-fonts-count');
-            if (b) b.textContent = `${customFonts.length} خط`; if (!c) return;
-            c.innerHTML = customFonts.length ? customFonts.map(f => `<div class="bg-slate-50 border rounded-lg p-2 flex justify-between items-center text-[11px]"><span class="truncate font-bold">${f.name}</span><div class="flex gap-1"><button onclick="populateFontSelects('\\'${f.id}\\', \\'Tajawal\\', sans-serif');renderPreview();" class="text-moe-green font-bold px-1.5">تطبيق</button><button onclick="customFonts=customFonts.filter(x=>x.id!=='${f.id}');localStorage.setItem(CUSTOM_FONTS_STORAGE_KEY,JSON.stringify(customFonts));populateFontSelects();renderCustomFontsList();renderPreview();" class="text-red-500 px-1"><i class="fa-solid fa-trash-can"></i></button></div></div>`).join('') : '<div class="text-[11px] text-slate-400 text-center py-1">لا توجد خطوط مرفوعة</div>';
+        // Toast Helper
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.className = `fixed bottom-5 left-5 z-50 px-5 py-3 rounded-xl shadow-xl text-white font-bold text-sm flex items-center gap-2 transition-all ${type === 'error' ? 'bg-red-600' : 'bg-moe-green'}`;
+            t.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> ${msg}`;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
         }
 
-        window.onload = function() {
-            if (typeof pdfjsLib !== 'undefined') pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            populateFontSelects(); loadSavedCustomFonts(); loadUploadedTemplates();
-            renderStaticFieldsEditor(); renderExtraLinesEditor(); renderRecipientsTable();
-            updatePreviewDropdown(); renderPreview(); renderArchive(); updateArchiveCount(); initAuthUI();
-        };
-
-        const AUTH_CRED_KEY = 'itqan_admin_creds_v1', AUTH_SESSION_KEY = 'itqan_admin_logged_in';
-        function getAdminCreds() { try { const s = localStorage.getItem(AUTH_CRED_KEY); if (s) return JSON.parse(s); } catch (e) {} return { user: 'admin', pass: 'ibnmanzour2026' }; }
-        function isLoggedIn() { return sessionStorage.getItem(AUTH_SESSION_KEY) === 'true'; }
+        // Auth Logic
+        function getCreds() {
+            return JSON.parse(localStorage.getItem('itqan_creds') || '{"user":"admin","pass":"ibnmanzour2026"}');
+        }
         function initAuthUI() {
-            const bl = document.getElementById('btn-login-nav'), bo = document.getElementById('btn-logout'), bp = document.getElementById('btn-change-pass');
-            if (isLoggedIn()) { bl.classList.add('hidden'); bo.classList.remove('hidden'); bp.classList.remove('hidden'); switchTab('designer'); }
-            else { bl.classList.remove('hidden'); bo.classList.add('hidden'); bp.classList.add('hidden'); showLoginScreen(); }
+            const logged = state.isAuthenticated;
+            document.getElementById('btn-login').classList.toggle('hidden', logged);
+            document.getElementById('btn-logout').classList.toggle('hidden', !logged);
+            document.getElementById('btn-change-pass').classList.toggle('hidden', !logged);
         }
-        function showLoginScreen() { document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden')); document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('login-error').classList.add('hidden'); }
-        function handleAdminLogin(e) {
-            e.preventDefault(); const c = getAdminCreds();
-            if (document.getElementById('login-username').value.trim() === c.user && document.getElementById('login-password').value === c.pass) {
-                sessionStorage.setItem(AUTH_SESSION_KEY, 'true'); document.getElementById('login-password').value = ''; initAuthUI(); showToast('مرحباً بك في لوحة التحكم!', 'success');
-            } else document.getElementById('login-error').classList.remove('hidden');
+        function openLoginModal() { document.getElementById('login-modal').classList.remove('hidden'); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); switchTab('verify'); }
+        function handleLogin() {
+            const u = document.getElementById('login-username').value.trim();
+            const p = document.getElementById('login-password').value;
+            const c = getCreds();
+            if (u === c.user && p === c.pass) {
+                state.isAuthenticated = true;
+                sessionStorage.setItem('itqan_auth', '1');
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+                initAuthUI();
+                showToast('تم تسجيل الدخول بنجاح');
+            } else {
+                const err = document.getElementById('login-error');
+                err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                err.classList.remove('hidden');
+            }
         }
-        function logoutAdmin() { sessionStorage.removeItem(AUTH_SESSION_KEY); initAuthUI(); showToast('تم تسجيل الخروج', 'success'); }
-        function openPasswordModal() { document.getElementById('new-admin-user').value = getAdminCreds().user; document.getElementById('new-admin-pass').value = ''; document.getElementById('password-modal').classList.remove('hidden'); }
-        function closePasswordModal() { document.getElementById('password-modal').classList.add('hidden'); }
-        function saveNewPassword(e) {
-            e.preventDefault(); localStorage.setItem(AUTH_CRED_KEY, JSON.stringify({ user: document.getElementById('new-admin-user').value.trim(), pass: document.getElementById('new-admin-pass').value }));
-            closePasswordModal(); showToast('تم تحديث بيانات الدخول', 'success');
+        function handleLogout() {
+            state.isAuthenticated = false;
+            sessionStorage.removeItem('itqan_auth');
+            initAuthUI();
+            switchTab('verify');
+            showToast('تم تسجيل الخروج');
+        }
+        function openPasswordModal() { document.getElementById('password-modal').classList.remove('hidden'); }
+        function saveNewCredentials() {
+            const nu = document.getElementById('new-username').value.trim();
+            const np = document.getElementById('new-password').value;
+            if (!np) return showToast('أدخل كلمة المرور الجديدة', 'error');
+            const c = getCreds();
+            localStorage.setItem('itqan_creds', JSON.stringify({ user: nu || c.user, pass: np }));
+            document.getElementById('password-modal').classList.add('hidden');
+            showToast('تم تحديث بيانات الدخول بنجاح');
         }
 
-        const UPLOADED_TEMPLATES_KEY = 'itqan_uploaded_templates_v1';
-        function loadUploadedTemplates() { try { state.uploadedTemplates = JSON.parse(localStorage.getItem(UPLOADED_TEMPLATES_KEY) || '[]'); } catch (e) { state.uploadedTemplates = []; } renderUploadedTemplatesGallery(); }
-        function saveUploadedTemplates() { try { localStorage.setItem(UPLOADED_TEMPLATES_KEY, JSON.stringify(state.uploadedTemplates)); } catch (e) {} }
-        async function handleCustomBgUpload(event) {
-            const file = event.target.files[0]; if (!file) return;
-            const st = document.getElementById('custom-bg-status'), ni = document.getElementById('custom-bg-name-input');
-            const name = (ni && ni.value.trim()) || file.name.replace(/\.(png|jpe?g|webp|pdf)$/i, '').trim() || 'قالب مخصص';
-            st.classList.remove('hidden'); st.textContent = 'جاري المعالجة...';
-            try {
-                let dataUrl = '';
-                const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-                if (isPdf) {
-                    const pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-                    const page = await pdfDoc.getPage(1), vp = page.getViewport({ scale: 2.0 });
-                    const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height;
-                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                    dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-                } else dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
-                state.uploadedTemplates.unshift({ id: 'tpl_' + Date.now(), name, dataUrl, type: isPdf ? 'PDF' : 'صورة' });
-                saveUploadedTemplates(); state.customBg = dataUrl; if (ni) ni.value = ''; event.target.value = '';
-                document.getElementById('custom-bg-controls').classList.remove('hidden');
-                renderUploadedTemplatesGallery(); renderPreview(); showToast('تم تفعيل القالب بنجاح', 'success');
-            } catch (e) { showToast('تعذر معالجة الملف', 'error'); } finally { st.classList.add('hidden'); }
+        // Navigation
+        function switchTab(tab) {
+            if (tab !== 'verify' && !state.isAuthenticated) {
+                openLoginModal();
+                return;
+            }
+            ['designer', 'import', 'archive', 'verify'].forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab-btn-' + t);
+                if (t === tab) {
+                    btn.classList.add('bg-white', 'text-moe-green', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    btn.classList.remove('bg-white', 'text-moe-green', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            if (tab === 'archive') renderArchive();
+            if (tab === 'import') renderRecipientsTable();
         }
-        function updateCustomBgSettings() {
-            state.customBgFit = document.getElementById('custom-bg-fit').value;
-            state.customBgOpacity = parseInt(document.getElementById('custom-bg-opacity').value, 10);
-            document.getElementById('custom-bg-opacity-val').textContent = state.customBgOpacity + '%';
-            state.hideDefaultBorder = document.getElementById('toggle-hide-default-border').checked;
+
+        // Themes & Templates
+        function setTheme(theme) {
+            state.theme = theme;
+            const el = document.getElementById('certificate-preview');
+            el.className = 'cert-canvas ' + (state.customBg && state.hideDefaultBorder ? '' : theme);
             renderPreview();
         }
-        function clearActiveCustomBg() { state.customBg = null; document.getElementById('custom-bg-controls').classList.add('hidden'); renderUploadedTemplatesGallery(); renderPreview(); }
-        function renderUploadedTemplatesGallery() {
-            const g = document.getElementById('uploaded-templates-gallery'), b = document.getElementById('uploaded-templates-count');
-            if (b) b.textContent = `${state.uploadedTemplates.length} قالب`; if (!g) return;
-            g.innerHTML = state.uploadedTemplates.map(t => `<div onclick="state.customBg='${t.dataUrl}';document.getElementById('custom-bg-controls').classList.remove('hidden');renderUploadedTemplatesGallery();renderPreview();" class="border rounded-lg overflow-hidden cursor-pointer ${state.customBg === t.dataUrl ? 'border-moe-teal border-2' : 'border-slate-200'}"><img src="${t.dataUrl}" class="w-full h-12 object-cover"><div class="text-[10px] p-1 truncate font-bold">${t.name}</div></div>`).join('');
+        function loadUploadedTemplates() {
+            try { state.uploadedTemplates = JSON.parse(localStorage.getItem(UPLOADED_TEMPLATES_KEY) || '[]'); } catch (e) { state.uploadedTemplates = []; }
+            renderUploadedTemplatesList();
         }
+        function renderUploadedTemplatesList() {
+            const list = document.getElementById('uploaded-templates-list');
+            document.getElementById('uploaded-templates-count').textContent = state.uploadedTemplates.length + ' قالب';
+            if (!state.uploadedTemplates.length) {
+                list.innerHTML = '<div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد قوالب مرفوعة بعد</div>';
+                return;
+            }
+            list.innerHTML = state.uploadedTemplates.map((tpl, i) => `
+                <div class="relative border rounded-lg overflow-hidden group cursor-pointer bg-slate-100" onclick="applyUploadedTemplate(${i})">
+                    <img src="${tpl.dataUrl}" class="w-full h-14 object-cover">
+                    <div class="text-[10px] font-bold truncate px-1.5 py-0.5 bg-white">${tpl.name}</div>
+                    <button onclick="event.stopPropagation(); deleteUploadedTemplate(${i})" class="absolute top-1 left-1 bg-red-600 text-white w-5 h-5 rounded-full text-[10px] hidden group-hover:flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join('');
+        }
+        async function handleTemplateUpload(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const name = document.getElementById('template-name-input').value.trim() || file.name.replace(/\.[^.]+$/, '');
+            try {
+                let dataUrl = '';
+                if (file.type === 'application/pdf') {
+                    const buf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                    const page = await pdf.getPage(1);
+                    const vp = page.getViewport({ scale: 2.0 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = vp.width; canvas.height = vp.height;
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                    dataUrl = canvas.toDataURL('image/png');
+                } else {
+                    dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = e => res(e.target.result); r.readAsDataURL(file); });
+                }
+                state.uploadedTemplates.push({ name, dataUrl });
+                try { localStorage.setItem(UPLOADED_TEMPLATES_KEY, JSON.stringify(state.uploadedTemplates)); } catch (e) {}
+                state.customBg = dataUrl;
+                document.getElementById('custom-bg-controls').classList.remove('hidden');
+                renderUploadedTemplatesList();
+                setTheme(state.theme);
+                showToast('تم رفع وتفعيل قالب الشهادة بنجاح');
+            } catch (e) { showToast('تعذر قراءة الملف', 'error'); }
+        }
+        function applyUploadedTemplate(i) {
+            state.customBg = state.uploadedTemplates[i].dataUrl;
+            document.getElementById('custom-bg-controls').classList.remove('hidden');
+            setTheme(state.theme);
+        }
+        function deleteUploadedTemplate(i) {
+            state.uploadedTemplates.splice(i, 1);
+            try { localStorage.setItem(UPLOADED_TEMPLATES_KEY, JSON.stringify(state.uploadedTemplates)); } catch (e) {}
+            renderUploadedTemplatesList();
+        }
+        function updateBgOpacity(v) { state.customBgOpacity = v; document.getElementById('bg-opacity-val').textContent = v; renderPreview(); }
+        function setBgFit(f) { state.customBgFit = f; renderPreview(); }
+        function toggleDefaultBorder() { state.hideDefaultBorder = document.getElementById('hide-default-border').checked; setTheme(state.theme); }
+        function clearCustomBg() { state.customBg = null; document.getElementById('custom-bg-controls').classList.add('hidden'); setTheme(state.theme); }
 
-        function switchTab(tabId) {
-            if (tabId !== 'verify' && !isLoggedIn()) { showLoginScreen(); return; }
-            document.getElementById('login-screen').classList.add('hidden');
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('bg-white', 'text-moe-green', 'shadow-sm'); b.classList.add('text-slate-600'); });
-            const ab = document.getElementById(`tab-btn-${tabId}`); if (ab) { ab.classList.add('bg-white', 'text-moe-green', 'shadow-sm'); ab.classList.remove('text-slate-600'); }
-        }
-        function setTheme(t) { state.theme = t; document.querySelectorAll('.theme-selector').forEach(el => { el.className = el.dataset.theme === t ? 'theme-selector border-2 border-moe-green bg-moe-green/5 rounded-xl p-2 text-xs font-bold' : 'theme-selector border border-slate-200 rounded-xl p-2 text-xs font-bold'; }); renderPreview(); }
+        // Static Fields & Roles
         function renderStaticFieldsEditor() {
-            const c = document.getElementById('static-fields-container'); c.innerHTML = '';
-            state.staticFields.forEach((f, i) => {
-                c.innerHTML += `<div class="flex items-center gap-2"><input type="checkbox" ${f.visible ? 'checked' : ''} onchange="state.staticFields[${i}].visible=!state.staticFields[${i}].visible;renderPreview();window.cloudSync?.saveSettings(state.staticFields);" class="accent-moe-green"><input type="text" value="${f.label}" oninput="state.staticFields[${i}].label=this.value;renderPreview();" onblur="window.cloudSync?.saveSettings(state.staticFields);" class="flex-1 text-xs border border-slate-200 rounded-lg px-2 py-1"><button onclick="state.staticFields.splice(${i},1);renderStaticFieldsEditor();renderPreview();window.cloudSync?.saveSettings(state.staticFields);" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash-can text-xs"></i></button></div>`;
-            });
+            const c = document.getElementById('static-fields-container');
+            c.innerHTML = state.staticFields.filter(f => !f.role).map((f, idx) => `
+                <div class="flex items-center gap-1.5">
+                    <input type="checkbox" ${f.visible ? 'checked' : ''} onchange="toggleStaticField('${f.id}')" class="accent-moe-green">
+                    <input type="text" value="${f.label}" oninput="updateStaticField('${f.id}', this.value)" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                    <button onclick="deleteStaticField('${f.id}')" class="text-slate-400 hover:text-red-500 text-xs px-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
         }
-        function addStaticField() { state.staticFields.push({ id: 'f' + Date.now(), label: 'حقل جديد', visible: true }); renderStaticFieldsEditor(); renderPreview(); window.cloudSync?.saveSettings(state.staticFields); }
-        function updateTitleInput() { const s = document.getElementById('cert-title-select').value; if (s !== 'custom') { document.getElementById('cert-title-input').value = s; renderPreview(); } }
-        function insertVar(v) { const ta = document.getElementById('cert-body-input'); ta.value += ' ' + v; renderPreview(); }
-        function addExtraLine() { state.extraLines.push('سائلين الله له دوام التوفيق والسداد.'); renderExtraLinesEditor(); renderPreview(); }
-        function renderExtraLinesEditor() {
-            document.getElementById('extra-lines-container').innerHTML = state.extraLines.map((l, i) => `<div class="flex gap-1"><input value="${l}" oninput="state.extraLines[${i}]=this.value;renderPreview();" class="flex-1 text-xs border rounded px-2 py-1"><button onclick="state.extraLines.splice(${i},1);renderExtraLinesEditor();renderPreview();" class="text-red-400 px-1"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+        function addStaticField() {
+            state.staticFields.push({ id: 'f_' + Date.now(), label: 'نص ثابت جديد', visible: true });
+            renderStaticFieldsEditor(); renderPreview();
+        }
+        function toggleStaticField(id) {
+            const f = state.staticFields.find(x => x.id === id); if (f) f.visible = !f.visible;
+            renderPreview();
+        }
+        function updateStaticField(id, val) {
+            const f = state.staticFields.find(x => x.id === id); if (f) f.label = val;
+            renderPreview();
+        }
+        function deleteStaticField(id) {
+            state.staticFields = state.staticFields.filter(x => x.id !== id);
+            renderStaticFieldsEditor(); renderPreview();
+        }
+        function updateRoleField(role) {
+            const titleEl = document.getElementById(role === 'principal' ? 'principal-title-input' : 'trainer-title-input');
+            const nameEl = document.getElementById(role === 'principal' ? 'principal-name-input' : 'trainer-name-input');
+            const newLabel = `${(titleEl?.value || '').trim()}: ${(nameEl?.value || '').trim()}`;
+            const idx = state.staticFields.findIndex(f => f.role === role);
+            if (idx >= 0) state.staticFields[idx].label = newLabel;
+            else state.staticFields.push({ id: 'f_' + role, label: newLabel, visible: true, role });
+            renderPreview();
         }
 
-        function buildCertificateHTML(d) {
+        // Extra Lines
+        function renderExtraLinesEditor() {
+            const c = document.getElementById('extra-lines-container');
+            c.innerHTML = state.extraLines.map((l, i) => `
+                <div class="flex gap-1.5">
+                    <input type="text" value="${l}" oninput="state.extraLines[${i}]=this.value; renderPreview()" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                    <button onclick="state.extraLines.splice(${i},1); renderExtraLinesEditor(); renderPreview()" class="text-slate-400 hover:text-red-500 text-xs px-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        function addExtraLine() { state.extraLines.push('سطر إضافي جديد'); renderExtraLinesEditor(); renderPreview(); }
+
+        // Logo & Signatures
+        function handleLogoUpload(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = e => {
+                state.logo = e.target.result;
+                try { localStorage.setItem('itqan_custom_logo', state.logo); } catch (err) {}
+                renderPreview(); showToast('تم رفع الشعار بنجاح');
+            };
+            r.readAsDataURL(file);
+        }
+        function resetDefaultLogo() {
+            state.logo = null; localStorage.removeItem('itqan_custom_logo');
+            renderPreview(); showToast('تمت استعادة شعار وزارة التعليم المعتمد');
+        }
+        function handleSignatureUpload(event, role) {
+            const file = event.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = e => {
+                if (role === 'principal') { state.sigPrincipal = e.target.result; try { localStorage.setItem('itqan_sig_principal', state.sigPrincipal); } catch (err) {} }
+                else { state.sigTrainer = e.target.result; try { localStorage.setItem('itqan_sig_trainer', state.sigTrainer); } catch (err) {} }
+                renderPreview(); showToast('تم رفع التوقيع بنجاح');
+            };
+            r.readAsDataURL(file);
+        }
+        function clearSignature(role) {
+            if (role === 'principal') { state.sigPrincipal = null; localStorage.removeItem('itqan_sig_principal'); }
+            else { state.sigTrainer = null; localStorage.removeItem('itqan_sig_trainer'); }
+            renderPreview(); showToast('تم حذف التوقيع');
+        }
+
+        // Fonts
+        function populateFontSelects() {
+            const sel = document.getElementById('cert-font');
+            const all = [...BUILTIN_FONTS, ...state.customFonts.map(f => ({ name: f.name + ' (مخصص)', value: `'${f.family}', sans-serif` }))];
+            sel.innerHTML = all.map(f => `<option value="${f.value}">${f.name}</option>`).join('');
+        }
+        function loadSavedCustomFonts() {
+            try { state.customFonts = JSON.parse(localStorage.getItem(CUSTOM_FONTS_KEY) || '[]'); } catch (e) { state.customFonts = []; }
+            state.customFonts.forEach(async f => {
+                try {
+                    const ff = new FontFace(f.family, `url(${f.dataUrl})`);
+                    await ff.load(); document.fonts.add(ff);
+                } catch (e) {}
+            });
+            populateFontSelects(); renderCustomFontsList();
+        }
+        function renderCustomFontsList() {
+            const c = document.getElementById('custom-fonts-list');
+            c.innerHTML = state.customFonts.map((f, i) => `
+                <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded text-[11px]">
+                    <span style="font-family:'${f.family}'">${f.name}</span>
+                    <button onclick="state.customFonts.splice(${i},1); localStorage.setItem(CUSTOM_FONTS_KEY, JSON.stringify(state.customFonts)); loadSavedCustomFonts();" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        async function handleFontUpload(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const name = document.getElementById('custom-font-name').value.trim() || file.name.replace(/\.[^.]+$/, '');
+            const family = 'CustomFont_' + Date.now();
+            const r = new FileReader();
+            r.onload = async e => {
+                try {
+                    const ff = new FontFace(family, `url(${e.target.result})`);
+                    await ff.load(); document.fonts.add(ff);
+                    state.customFonts.push({ name, family, dataUrl: e.target.result });
+                    try { localStorage.setItem(CUSTOM_FONTS_KEY, JSON.stringify(state.customFonts)); } catch (err) {}
+                    populateFontSelects(); renderCustomFontsList();
+                    document.getElementById('cert-font').value = `'${family}', sans-serif`;
+                    renderPreview(); showToast('تم رفع وتفعيل الخط بنجاح');
+                } catch (err) { showToast('تعذر تحميل ملف الخط', 'error'); }
+            };
+            r.readAsDataURL(file);
+        }
+
+        // Certificate Builder
+        function buildCertificateHTML(d, refCode = 'IMN-2026-DEMO') {
             const title = document.getElementById('cert-title-input').value;
             let body = document.getElementById('cert-body-input').value;
-            const font = document.getElementById('cert-font').value, fsize = document.getElementById('cert-font-size').value;
-            const primary = document.getElementById('color-primary').value, secondary = document.getElementById('color-secondary').value;
+            const font = document.getElementById('cert-font').value;
+            const fsize = document.getElementById('cert-font-size').value;
+            const primary = document.getElementById('color-primary').value;
+            const secondary = document.getElementById('color-secondary').value;
             const showQR = document.getElementById('toggle-qr').checked;
-            body = body.replaceAll('{الاسم}', `<strong style="color:${primary};border-bottom:1px dashed ${secondary};padding:0 6px;">${d.name || '---'}</strong>`).replaceAll('{الدور}', d.role || '---').replaceAll('{البرنامج}', d.program || '---').replaceAll('{التاريخ}', d.date || '---').replaceAll('{عدد_الساعات}', d.hours || '---');
+
+            body = body.replaceAll('{الاسم}', `<strong style="color:${primary};border-bottom:1px dashed ${secondary};padding:0 6px;">${d.name || '---'}</strong>`)
+                       .replaceAll('{الدور}', d.role || '---')
+                       .replaceAll('{البرنامج}', d.program || '---')
+                       .replaceAll('{التاريخ}', d.date || '---')
+                       .replaceAll('{عدد_الساعات}', d.hours || '---');
+
             const hf = state.staticFields.filter(f => f.visible && !f.role);
             const pf = state.staticFields.find(f => f.visible && f.role === 'principal');
             const tf = state.staticFields.find(f => f.visible && f.role === 'trainer');
+            const pParts = pf ? pf.label.split(':') : ['', ''];
+            const tParts = tf ? tf.label.split(':') : ['', ''];
+
+            const logoHTML = state.logo ? `<img src="${state.logo}" class="h-16 sm:h-20 w-auto mx-auto object-contain" alt="الشعار">` : defaultMoeLogoSVG;
+            const sigPHTML = state.sigPrincipal ? `<img src="${state.sigPrincipal}" class="h-11 mx-auto object-contain" alt="توقيع المدير">` : `<div class="h-10"></div>`;
+            const sigTHTML = state.sigTrainer ? `<img src="${state.sigTrainer}" class="h-11 mx-auto object-contain" alt="توقيع منفذ الدورة">` : `<div class="h-10"></div>`;
             const bgImg = state.customBg ? `<img src="${state.customBg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${state.customBgFit};opacity:${state.customBgOpacity/100};pointer-events:none;z-index:0;">` : '';
-            return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}<div class="relative z-10 flex flex-col justify-between h-full" style="font-family:${font};"><div class="flex justify-between items-start border-b pb-3" style="border-color:${secondary}40;"><div class="text-right text-xs sm:text-sm font-bold" style="color:${primary};width:35%;">${hf.slice(0,4).map(f=>`<div>${f.label}</div>`).join('')}</div><div class="w-[30%] flex justify-center">${defaultMoeLogoSVG}</div><div class="text-left text-xs text-slate-500 font-bold" style="width:35%;"><div>الرقم المرجعي: <span class="font-mono text-slate-700">${d.refNo}</span></div><div class="mt-1">التاريخ: ${d.date}</div></div></div><div class="my-auto py-4 px-4"><h2 class="text-2xl sm:text-4xl font-extrabold mb-5" style="color:${primary};">${title}</h2><div class="leading-loose text-slate-800" style="font-size:${fsize}px;">${body}</div>${state.extraLines.map(l=>`<p class="mt-2 text-slate-600" style="font-size:${fsize-3}px">${l}</p>`).join('')}</div><div class="flex justify-between items-end pt-3"><div class="text-center w-1/3">${tf?`<div class="text-xs font-bold" style="color:${primary};">${tf.label.split(':')[0]}</div><div class="h-10"></div><div class="text-xs font-bold text-slate-800">${tf.label.split(':')[1]||''}</div>`:''}</div><div class="flex flex-col items-center w-1/3">${showQR?`<div id="qr-container-${d.refNo.replace(/[^a-zA-Z0-9]/g,'')}" class="bg-white p-1.5 rounded-lg border shadow-sm mb-1"></div><span class="text-[9px] text-slate-400">تحقق إلكتروني</span>`:''}</div><div class="text-center w-1/3">${pf?`<div class="text-xs font-bold" style="color:${primary};">${pf.label.split(':')[0]}</div><div class="h-10"></div><div class="text-xs font-bold text-slate-800">${pf.label.split(':')[1]||''}</div>`:''}</div></div></div>`;
+
+            return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}
+                <div class="relative z-10 flex flex-col justify-between h-full" style="font-family:${font};">
+                    <!-- Header -->
+                    <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}40;">
+                        <div class="text-right text-xs sm:text-sm font-bold leading-snug" style="color:${primary};width:35%;">
+                            ${hf.slice(0,4).map(f=>`<div>${f.label}</div>`).join('')}
+                        </div>
+                        <div class="w-[30%] flex justify-center">${logoHTML}</div>
+                        <div class="w-[35%]"></div>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="my-auto py-4 px-4 text-center">
+                        <h2 class="text-2xl sm:text-4xl font-extrabold mb-5" style="color:${primary};">${title}</h2>
+                        <div class="leading-loose text-slate-800" style="font-size:${fsize}px;">${body}</div>
+                        ${state.extraLines.map(l=>`<p class="mt-2 text-slate-600" style="font-size:${fsize-3}px">${l}</p>`).join('')}
+                    </div>
+
+                    <!-- Signatures & QR -->
+                    <div class="space-y-2">
+                        <div class="flex items-end justify-between px-4">
+                            <div class="text-center w-1/3">
+                                <div class="text-xs font-bold" style="color:${primary};">${tParts[0] || ''}</div>
+                                ${sigTHTML}
+                                <div class="text-xs font-bold text-slate-800">${tParts[1] || ''}</div>
+                            </div>
+                            <div class="flex justify-center w-1/3">
+                                ${showQR ? `<div id="qr-${refCode.replace(/[^a-zA-Z0-9]/g,'')}" class="qr-box p-1 bg-white rounded-lg border border-slate-200" data-ref="${refCode}"></div>` : ''}
+                            </div>
+                            <div class="text-center w-1/3">
+                                <div class="text-xs font-bold" style="color:${primary};">${pParts[0] || ''}</div>
+                                ${sigPHTML}
+                                <div class="text-xs font-bold text-slate-800">${pParts[1] || ''}</div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Ref & Date Bar -->
+                        <div class="flex justify-between items-center pt-2 border-t text-[10px] font-bold text-slate-500 px-2" style="border-color:${secondary}30;">
+                            <span>الرقم المرجعي: <span class="font-mono text-slate-700">${refCode}</span></span>
+                            <span>التاريخ: ${d.date || '---'}</span>
+                        </div>
+                    </div>
+                </div>`;
         }
+
         function renderPreview() {
-            const c = document.getElementById('live-certificate');
-            c.className = `cert-container ${(state.customBg&&state.hideDefaultBorder)?'theme-custom-bg':state.theme} flex flex-col justify-between p-6 sm:p-10 text-center select-none`;
-            c.style.setProperty('--cert-primary', document.getElementById('color-primary').value);
-            c.style.setProperty('--cert-secondary', document.getElementById('color-secondary').value);
-            c.style.setProperty('--cert-accent', document.getElementById('color-accent').value);
-            c.innerHTML = buildCertificateHTML(state.currentPreview);
-            if (document.getElementById('toggle-qr').checked) {
-                const qrEl = document.getElementById(`qr-container-${state.currentPreview.refNo.replace(/[^a-zA-Z0-9]/g,'')}`);
-                if (qrEl) { qrEl.innerHTML = ''; new QRCode(qrEl, { text: `VERIFY:${state.currentPreview.refNo}|${state.currentPreview.name}`, width: 56, height: 56, colorDark: document.getElementById('color-primary').value, colorLight: "#fff" }); }
-            }
+            const idx = document.getElementById('preview-recipient-select').value || 0;
+            const d = state.recipients[idx] || state.recipients[0] || {};
+            const el = document.getElementById('certificate-preview');
+            el.innerHTML = buildCertificateHTML(d, 'IMN-2026-DEMO');
+            el.querySelectorAll('.qr-box').forEach(box => {
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+            });
         }
+
         function updatePreviewDropdown() {
-            const s = document.getElementById('preview-recipient-select');
-            s.innerHTML = `<option value="demo">أحمد عبدالله الغامدي (نموذج تجريبي)</option>` + state.recipients.map((r, i) => `<option value="${i}">${r.name} (${r.role})</option>`).join('');
+            const sel = document.getElementById('preview-recipient-select');
+            sel.innerHTML = state.recipients.map((r, i) => `<option value="${i}">${r.name} (${r.role})</option>`).join('');
         }
-        function selectPreviewRecipient() {
-            const v = document.getElementById('preview-recipient-select').value;
-            state.currentPreview = v === 'demo' ? { refNo: 'IMN-2026-DEMO', name: 'أحمد عبدالله الغامدي', role: 'المعلم', program: 'توظيف الذكاء الاصطناعي في التعليم', date: '1447/06/15 هـ', hours: '4 ساعات تدريبية' } : { refNo: 'IMN-2026-' + Math.floor(1000 + Math.random() * 9000), ...state.recipients[v] };
-            renderPreview();
+
+        // Import & Recipients
+        function handleExcelImport(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = e => {
+                const wb = XLSX.read(e.target.result, { type: 'array' });
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                rows.forEach(row => {
+                    state.recipients.push({
+                        name: row['الاسم'] || row['name'] || 'غير محدد',
+                        role: row['الدور'] || row['الفئة'] || 'المتدرب',
+                        program: row['البرنامج'] || row['الدورة'] || 'برنامج تدريبي',
+                        date: row['التاريخ'] || '1447/06/15 هـ',
+                        hours: row['عدد الساعات'] || row['الساعات'] || '4',
+                        email: row['البريد'] || row['البريد الإلكتروني'] || ''
+                    });
+                });
+                renderRecipientsTable(); updatePreviewDropdown();
+                showToast(`تم استيراد ${rows.length} مشارك بنجاح`);
+            };
+            r.readAsArrayBuffer(file);
+        }
+        function addManualRecipient() {
+            const name = document.getElementById('m-name').value.trim();
+            if (!name) return showToast('أدخل اسم المستفيد', 'error');
+            state.recipients.push({
+                name,
+                role: document.getElementById('m-role').value.trim() || 'المعلم',
+                program: document.getElementById('m-program').value.trim() || 'برنامج تدريبي',
+                date: document.getElementById('m-date').value.trim(),
+                hours: document.getElementById('m-hours').value.trim(),
+                email: document.getElementById('m-email').value.trim()
+            });
+            document.getElementById('m-name').value = '';
+            renderRecipientsTable(); updatePreviewDropdown();
+            showToast('تمت إضافة المشارك');
         }
         function renderRecipientsTable() {
             document.getElementById('recipients-count').textContent = state.recipients.length;
-            document.getElementById('recipients-tbody').innerHTML = state.recipients.map((r, i) => `<tr><td class="p-3 text-xs text-slate-400">${i+1}</td><td class="p-2"><input value="${r.name}" oninput="state.recipients[${i}].name=this.value;updatePreviewDropdown();" class="w-full text-xs border rounded px-2 py-1"></td><td class="p-2"><input value="${r.role}" oninput="state.recipients[${i}].role=this.value;" class="w-20 text-xs border rounded px-2 py-1"></td><td class="p-2"><input value="${r.email}" oninput="state.recipients[${i}].email=this.value;" class="w-32 text-xs border rounded px-2 py-1"></td><td class="p-2"><input value="${r.program}" oninput="state.recipients[${i}].program=this.value;" class="w-36 text-xs border rounded px-2 py-1"></td><td class="p-2"><input value="${r.date}" oninput="state.recipients[${i}].date=this.value;" class="w-24 text-xs border rounded px-2 py-1"></td><td class="p-2"><input value="${r.hours}" oninput="state.recipients[${i}].hours=this.value;" class="w-20 text-xs border rounded px-2 py-1"></td><td class="p-2 text-center"><button onclick="state.recipients.splice(${i},1);renderRecipientsTable();updatePreviewDropdown();" class="text-red-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
+            document.getElementById('recipients-tbody').innerHTML = state.recipients.map((r, i) => `
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="p-2.5">${i + 1}</td>
+                    <td class="p-2.5 font-bold">${r.name}</td>
+                    <td class="p-2.5">${r.role}</td>
+                    <td class="p-2.5">${r.program}</td>
+                    <td class="p-2.5">${r.date}</td>
+                    <td class="p-2.5">${r.hours}</td>
+                    <td class="p-2.5 font-mono text-[11px]">${r.email || '-'}</td>
+                    <td class="p-2.5"><button onclick="state.recipients.splice(${i},1); renderRecipientsTable(); updatePreviewDropdown();" class="text-red-500 hover:underline">حذف</button></td>
+                </tr>
+            `).join('');
         }
-        function addEmptyRecipientRow() { state.recipients.push({ id: 'r'+Date.now(), name: 'اسم جديد', role: 'الطالب', email: '', program: 'برنامج تدريبي', date: new Date().toLocaleDateString('ar-SA'), hours: 'ساعتان' }); renderRecipientsTable(); updatePreviewDropdown(); }
-        function clearRecipientsTable() { state.recipients = []; renderRecipientsTable(); updatePreviewDropdown(); }
-        function handleExcelImport(e) {
-            const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-            r.onload = ev => {
-                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                rows.forEach(row => state.recipients.push({ id: 'r'+Math.random(), name: row['الاسم']||row['name']||'بدون اسم', role: row['الدور']||'متدرب', email: row['البريد']||row['email']||'', program: row['البرنامج']||'برنامج تدريبي', date: row['التاريخ']||new Date().toLocaleDateString('ar-SA'), hours: row['الساعات']||'---' }));
-                renderRecipientsTable(); updatePreviewDropdown(); showToast(`تم استيراد ${rows.length} سجل`, 'success');
-            }; r.readAsArrayBuffer(f);
-        }
-        async function handleOCRImport(e) {
-            const f = e.target.files[0]; if (!f) return; const st = document.getElementById('ocr-status'); st.classList.remove('hidden'); st.textContent = 'جاري الاستخراج...';
-            try {
-                const res = await Tesseract.recognize(f, 'ara+eng');
-                const lines = res.data.text.split('\n').map(l => l.trim()).filter(l => l.length > 4);
-                lines.forEach(l => state.recipients.push({ id: 'r'+Math.random(), name: l, role: 'الطالب', email: '', program: 'مستخرج من صورة', date: new Date().toLocaleDateString('ar-SA'), hours: '---' }));
-                renderRecipientsTable(); updatePreviewDropdown(); showToast(`تم استخراج ${lines.length} اسم`, 'success');
-            } catch (err) { showToast('خطأ في قراءة الصورة', 'error'); } finally { st.classList.add('hidden'); }
-        }
-        function generateRefNo() { return 'IMN-2026-' + Math.floor(10000 + Math.random() * 90000); }
+
+        // Issue & Archive
+        function saveArchive() { localStorage.setItem('itqan_archive', JSON.stringify(state.archive)); updateArchiveCount(); }
+        function updateArchiveCount() { document.getElementById('archive-count').textContent = state.archive.length; }
         function issueCurrentCertificate() {
-            const rec = { ...state.currentPreview, refNo: state.currentPreview.refNo.includes('DEMO') ? generateRefNo() : state.currentPreview.refNo, type: document.getElementById('cert-title-input').value, issuedAt: new Date().toLocaleDateString('ar-SA'), theme: state.theme, timestamp: Date.now() };
-            state.archive.unshift(rec); saveArchive(); window.cloudSync?.saveCertificate(rec); showToast(`تم إصدار شهادة ${rec.name}`, 'success');
+            const idx = document.getElementById('preview-recipient-select').value || 0;
+            const d = state.recipients[idx]; if (!d) return;
+            const ref = 'IMN-2026-' + (1000 + state.archive.length + 1);
+            state.archive.unshift({ ...d, ref, emailed: false, issuedAt: new Date().toLocaleDateString('ar-SA') });
+            saveArchive(); showToast(`تم إصدار وحفظ الشهادة برقم: ${ref}`);
         }
         function issueAllRecipients() {
-            if (!state.recipients.length) return showToast('الجدول فارغ', 'error');
-            const type = document.getElementById('cert-title-input').value;
-            state.recipients.forEach(r => { const rec = { ...r, refNo: generateRefNo(), type, issuedAt: new Date().toLocaleDateString('ar-SA'), theme: state.theme, timestamp: Date.now() }; state.archive.unshift(rec); window.cloudSync?.saveCertificate(rec); });
-            saveArchive(); showToast(`تم إصدار ${state.recipients.length} شهادة`, 'success'); switchTab('archive');
+            state.recipients.forEach(d => {
+                const ref = 'IMN-2026-' + (1000 + state.archive.length + 1);
+                state.archive.unshift({ ...d, ref, emailed: false, issuedAt: new Date().toLocaleDateString('ar-SA') });
+            });
+            saveArchive(); showToast(`تم إصدار ${state.recipients.length} شهادة بنجاح`);
         }
-        function saveArchive() { localStorage.setItem('itqan_archive', JSON.stringify(state.archive)); updateArchiveCount(); renderArchive(); }
-        function updateArchiveCount() { document.getElementById('archive-count').textContent = state.archive.length; }
         function renderArchive() {
-            const q = document.getElementById('archive-search').value.toLowerCase(), tf = document.getElementById('archive-filter-type').value;
-            const list = state.archive.filter(a => (a.name.toLowerCase().includes(q) || a.refNo.toLowerCase().includes(q)) && (tf === 'all' || a.type === tf));
-            document.getElementById('archive-empty').classList.toggle('hidden', list.length > 0);
-            document.getElementById('archive-tbody').innerHTML = list.map(a => `<tr><td class="p-3.5 font-mono text-xs font-bold text-moe-green">${a.refNo}</td><td class="p-3.5 font-bold">${a.name}</td><td class="p-3.5 text-xs"><span class="bg-green-50 text-moe-green px-2 py-1 rounded-full font-bold">${a.type}</span></td><td class="p-3.5 text-xs">${a.program}</td><td class="p-3.5 text-xs">${a.issuedAt} ${a.emailSent ? '<span class="text-moe-teal block font-bold">✓ تم الإرسال</span>' : ''}</td><td class="p-3.5 text-center"><button onclick="previewFromArchive('${a.refNo}')" class="p-1.5 text-moe-green"><i class="fa-solid fa-eye"></i></button><button onclick="sendSingleEmail('${a.refNo}')" class="p-1.5 text-moe-teal"><i class="fa-solid fa-envelope"></i></button><button onclick="deleteFromArchive('${a.refNo}')" class="p-1.5 text-red-500"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
+            const q = (document.getElementById('archive-search').value || '').toLowerCase();
+            const list = state.archive.filter(a => a.name.toLowerCase().includes(q) || a.ref.toLowerCase().includes(q));
+            document.getElementById('archive-tbody').innerHTML = list.map(a => `
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="p-2.5 font-mono font-bold text-moe-green">${a.ref}</td>
+                    <td class="p-2.5 font-bold">${a.name}</td>
+                    <td class="p-2.5">${a.program}</td>
+                    <td class="p-2.5">${a.date}</td>
+                    <td class="p-2.5 font-mono text-[11px]">${a.email || '-'}</td>
+                    <td class="p-2.5">${a.emailed ? '<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold">تم الإرسال</span>' : '<span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">مصدرة</span>'}</td>
+                    <td class="p-2.5 flex gap-2">
+                        <button onclick="sendSingleEmail('${a.ref}')" class="text-moe-teal hover:underline font-bold">بريد</button>
+                        <button onclick="deleteArchiveItem('${a.ref}')" class="text-red-500 hover:underline">حذف</button>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" class="text-center p-6 text-slate-400">لا توجد شهادات في الأرشيف</td></tr>';
         }
-        function sendSingleEmail(refNo) {
-            const item = state.archive.find(a => a.refNo === refNo); if (!item || !item.email) return showToast('لا يوجد بريد إلكتروني مسجل', 'error');
-            window.location.href = `mailto:${item.email}?subject=${encodeURIComponent(item.type)}&body=${encodeURIComponent('الرقم المرجعي: ' + item.refNo)}`;
-            item.emailSent = true; saveArchive(); window.cloudSync?.saveCertificate(item);
+        function deleteArchiveItem(ref) { state.archive = state.archive.filter(a => a.ref !== ref); saveArchive(); renderArchive(); }
+        function sendSingleEmail(ref) {
+            const a = state.archive.find(x => x.ref === ref); if (!a) return;
+            if (!a.email) return showToast('لا يوجد بريد إلكتروني مسجل لهذا المتدرب', 'error');
+            const subject = encodeURIComponent(`شهادة حضور / شكر وتقدير - ${a.program}`);
+            const body = encodeURIComponent(`المكرم / ${a.name}\nالسلام عليكم ورحمة الله وبركاته،\nنبارك لكم حضوركم برنامج "${a.program}".\nالرقم المرجعي للشهادة: ${a.ref}\nيمكنكم التحقق من صحة الشهادة عبر منصة إتقان.`);
+            window.open(`mailto:${a.email}?subject=${subject}&body=${body}`, '_blank');
+            a.emailed = true; saveArchive(); renderArchive(); showToast('تم فتح تطبيق البريد وتحديث الحالة');
         }
         function sendAllEmails() {
-            const withEmails = state.archive.filter(a => a.email); if (!withEmails.length) return showToast('لا توجد إيميلات مسجلة', 'error');
-            window.location.href = `mailto:?bcc=${withEmails.map(a => a.email).join(',')}&subject=${encodeURIComponent('شهادات ثانوية ابن منظور بجدة')}`;
-            withEmails.forEach(a => { a.emailSent = true; window.cloudSync?.saveCertificate(a); }); saveArchive();
+            let count = 0;
+            state.archive.forEach(a => { if (a.email && !a.emailed) { a.emailed = true; count++; } });
+            saveArchive(); renderArchive();
+            showToast(count ? `تم تجهيز ${count} شهادة للإرسال بالبريد` : 'لا توجد شهادات جديدة تحتوي على بريد إلكتروني');
         }
-        function previewFromArchive(refNo) { const i = state.archive.find(a => a.refNo === refNo); if (i) { state.currentPreview = { ...i }; renderPreview(); switchTab('designer'); } }
-        function deleteFromArchive(refNo) { state.archive = state.archive.filter(a => a.refNo !== refNo); saveArchive(); window.cloudSync?.deleteCertificate(refNo); }
-        function clearArchive() { const all = [...state.archive]; state.archive = []; saveArchive(); all.forEach(i => window.cloudSync?.deleteCertificate(i.refNo)); }
-        function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.archive, null, 2)], { type: 'application/json' })); a.download = 'itqan-backup.json'; a.click(); }
-        function downloadCurrentPNG() { html2canvas(document.getElementById('live-certificate'), { scale: 2, useCORS: true }).then(c => { const l = document.createElement('a'); l.download = `شهادة-${state.currentPreview.name}.png`; l.href = c.toDataURL('image/png'); l.click(); }); }
-        function printSingleCertificate() { document.getElementById('print-area').innerHTML = `<div class="print-page"><div class="cert-container ${(state.customBg&&state.hideDefaultBorder)?'theme-custom-bg':state.theme} p-12">${buildCertificateHTML(state.currentPreview)}</div></div>`; window.print(); }
-        function printAllArchived() { if (!state.archive.length) return showToast('الأرشيف فارغ', 'error'); document.getElementById('print-area').innerHTML = state.archive.map(i => `<div class="print-page"><div class="cert-container ${(state.customBg&&state.hideDefaultBorder)?'theme-custom-bg':(i.theme||state.theme)} p-12">${buildCertificateHTML(i)}</div></div>`).join(''); window.print(); }
+
+        // Export & Print
+        async function downloadAsPNG() {
+            const el = document.getElementById('certificate-preview');
+            const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+            const link = document.createElement('a');
+            link.download = `شهادة-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        function printCurrent() {
+            const pa = document.getElementById('print-area');
+            const idx = document.getElementById('preview-recipient-select').value || 0;
+            const d = state.recipients[idx] || {};
+            pa.innerHTML = `<div class="cert-canvas print-cert-page ${state.customBg && state.hideDefaultBorder ? '' : state.theme}">${buildCertificateHTML(d, 'IMN-2026-DEMO')}</div>`;
+            pa.querySelectorAll('.qr-box').forEach(box => {
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+            });
+            setTimeout(() => window.print(), 250);
+        }
+        function printAllRecipients() {
+            const pa = document.getElementById('print-area');
+            pa.innerHTML = state.recipients.map((d, i) => {
+                const ref = 'IMN-2026-' + (1000 + i + 1);
+                return `<div class="cert-canvas print-cert-page ${state.customBg && state.hideDefaultBorder ? '' : state.theme}">${buildCertificateHTML(d, ref)}</div>`;
+            }).join('');
+            pa.querySelectorAll('.qr-box').forEach(box => {
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+            });
+            setTimeout(() => window.print(), 350);
+        }
+
+        // Verify
         function verifyCertificate() {
-            const found = state.archive.find(a => a.refNo.toUpperCase() === document.getElementById('verify-input').value.trim().toUpperCase());
-            const r = document.getElementById('verify-result'); r.classList.remove('hidden');
-            r.className = found ? 'text-right rounded-2xl p-5 border border-green-200 bg-green-50' : 'text-right rounded-2xl p-5 border border-red-200 bg-red-50';
-            r.innerHTML = found ? `<div class="text-moe-green font-bold mb-2">✓ شهادة موثوقة وصحيحة</div><p class="text-sm"><strong>الاسم:</strong> ${found.name}</p><p class="text-sm"><strong>النوع:</strong> ${found.type}</p><p class="text-sm"><strong>البرنامج:</strong> ${found.program}</p>` : `<div class="text-red-600 font-bold">✗ لم يتم العثور على الشهادة</div>`;
+            const code = document.getElementById('verify-input').value.trim().toUpperCase();
+            const res = document.getElementById('verify-result');
+            const found = state.archive.find(a => a.ref.toUpperCase() === code);
+            res.classList.remove('hidden');
+            if (found) {
+                res.className = 'text-right mt-4 p-4 rounded-2xl bg-green-50 border border-green-200 text-sm space-y-1';
+                res.innerHTML = `<div class="font-extrabold text-moe-green text-base mb-2"><i class="fa-solid fa-circle-check ml-1"></i> شهادة معتمدة وصحيحة</div>
+                    <div><b>الاسم:</b> ${found.name}</div>
+                    <div><b>الدور:</b> ${found.role}</div>
+                    <div><b>البرنامج:</b> ${found.program}</div>
+                    <div><b>التاريخ:</b> ${found.date}</div>
+                    <div><b>الرقم المرجعي:</b> <span class="font-mono">${found.ref}</span></div>`;
+            } else {
+                res.className = 'text-right mt-4 p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-700 font-bold text-center';
+                res.innerHTML = `<i class="fa-solid fa-circle-xmark ml-1"></i> لم يتم العثور على شهادة بهذا الرقم المرجعي.`;
+            }
         }
-        function showToast(msg, type = 'success') {
-            const t = document.createElement('div'); t.className = `${type==='success'?'bg-moe-green':'bg-red-600'} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg`;
-            t.textContent = msg; document.getElementById('toast-container').appendChild(t); setTimeout(() => t.remove(), 3500);
-        }
+
+        // Init
+        window.onload = function() {
+            if (typeof pdfjsLib !== 'undefined') pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            state.logo = localStorage.getItem('itqan_custom_logo') || null;
+            state.sigPrincipal = localStorage.getItem('itqan_sig_principal') || null;
+            state.sigTrainer = localStorage.getItem('itqan_sig_trainer') || null;
+            populateFontSelects(); loadSavedCustomFonts(); loadUploadedTemplates();
+            renderStaticFieldsEditor(); renderExtraLinesEditor(); renderRecipientsTable();
+            updatePreviewDropdown(); renderPreview(); renderArchive(); updateArchiveCount(); initAuthUI();
+            if (!state.isAuthenticated) switchTab('verify');
+        };
     </script>
 </body>
 </html>
