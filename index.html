@@ -240,7 +240,7 @@
                             <span class="text-xs font-extrabold text-moe-green">صندوق الاسم ورقم الهوية</span>
                             <button onclick="resetTextPositions()" class="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-bold hover:bg-slate-50">↺ إعادة التوسيط</button>
                         </div>
-                        <p class="text-[10px] text-slate-600">يمكنك النقر على الاسم أو رقم الهوية أو المستطيل أو الرقم المرجعي أو التاريخ في الشهادة وسحبه بالماوس أو تحريكه بأسهم الكيبورد.</p>
+                        <p class="text-[10px] text-slate-600">اضغط على الاسم أو رقم الهوية أو المستطيل كاملاً في الشهادة واسحبه بالماوس أو حرّكه بأسهم الكيبورد (↑ ↓ ← →) واضغط Shift لتحريك أسرع (10px).</p>
 
                         <div class="flex flex-wrap gap-3 text-[11px] font-bold">
                             <label class="flex items-center gap-1 cursor-pointer">
@@ -548,9 +548,7 @@
             dragOffsets: {
                 box: { x: 0, y: 0 },
                 name: { x: 0, y: 0 },
-                nid: { x: 0, y: 0 },
-                ref: { x: 0, y: 0 },
-                date: { x: 0, y: 0 }
+                nid: { x: 0, y: 0 }
             },
             selectedDragKey: null,
             isLoggedIn: sessionStorage.getItem('itqan_logged_in') === '1'
@@ -559,9 +557,7 @@
         const DRAG_LABELS = {
             box: 'المستطيل كاملاً (الاسم + الهوية)',
             name: 'الاسم فقط',
-            nid: 'رقم الهوية فقط',
-            ref: 'الرقم المرجعي',
-            date: 'تاريخ أسفل الشهادة'
+            nid: 'رقم الهوية فقط'
         };
 
         // Toast Helper
@@ -781,12 +777,10 @@
             state.dragOffsets = {
                 box: { x: 0, y: 0 },
                 name: { x: 0, y: 0 },
-                nid: { x: 0, y: 0 },
-                ref: { x: 0, y: 0 },
-                date: { x: 0, y: 0 }
+                nid: { x: 0, y: 0 }
             };
             renderPreview();
-            showToast('تمت إعادة توسيط جميع العناصر بنجاح');
+            showToast('تمت إعادة توسيط الاسم ورقم الهوية بنجاح');
         }
 
         function attachDragListeners() {
@@ -887,8 +881,6 @@
             const offBox = state.dragOffsets?.box || { x: 0, y: 0 };
             const offName = state.dragOffsets?.name || { x: 0, y: 0 };
             const offNid = state.dragOffsets?.nid || { x: 0, y: 0 };
-            const offRef = state.dragOffsets?.ref || { x: 0, y: 0 };
-            const offDate = state.dragOffsets?.date || { x: 0, y: 0 };
 
             const bgStyle = showNameBox ? `background:${nameBoxBg};` : 'background:transparent;';
             const nameBoxStyle = `${bgStyle}border:none;border-radius:10px;padding:8px 26px;display:inline-flex;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};align-items:center;justify-content:center;gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
@@ -951,11 +943,11 @@
                         </div>
                     </div>
 
-                    <!-- Corner Ref & Date (Clearly inside the inner frame margins, independently draggable + keyboard arrows) -->
-                    <div class="draggable-el font-bold text-slate-600" data-drag-key="ref" title="اضغط لتحريك الرقم المرجعي بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:4px;right:14px;font-size:${refSize}px;transform:translate(${offRef.x}px, ${offRef.y}px);z-index:20;">
+                    <!-- Corner Ref & Date (Fixed neatly inside the inner frame margins) -->
+                    <div class="font-bold text-slate-600" style="position:absolute;bottom:4px;right:14px;font-size:${refSize}px;z-index:20;">
                         الرقم المرجعي: <span class="font-mono text-slate-800">${refCode}</span>
                     </div>
-                    <div class="draggable-el font-bold text-slate-600" data-drag-key="date" title="اضغط لتحريك التاريخ بالماوس أو أسهم الكيبورد" style="position:absolute;bottom:4px;left:14px;font-size:${refSize}px;transform:translate(${offDate.x}px, ${offDate.y}px);z-index:20;">
+                    <div class="font-bold text-slate-600" style="position:absolute;bottom:4px;left:14px;font-size:${refSize}px;z-index:20;">
                         التاريخ: <span>${footerDateDisplay}</span>
                     </div>
                 </div>`;
