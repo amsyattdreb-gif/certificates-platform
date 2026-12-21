@@ -56,7 +56,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 32px 42px;
+            padding: 30px 44px 44px 44px;
             box-sizing: border-box;
         }
         /* Themes */
@@ -331,32 +331,67 @@
                 <!-- Certificate Content -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-pen-nib text-moe-green"></i> صيغة الشهادة والاسم والهوية</h3>
-                    <div>
-                        <label class="text-[11px] font-bold text-slate-600 block mb-1">عنوان الشهادة</label>
-                        <input type="text" id="cert-title-input" value="شهادة شكر وتقدير" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold">
+                    
+                    <!-- Title Text or Custom Image -->
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-bold text-slate-700">عنوان الشهادة</label>
+                            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="hide-title-text" onchange="renderPreview()" class="accent-moe-green"> إخفاء النص
+                            </label>
+                        </div>
+                        <input type="text" id="cert-title-input" value="شهادة شكر وتقدير" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold bg-white">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                            <span>أو رفع صورة مخطوطة للعنوان:</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <label class="flex-1 text-center text-[10px] font-bold text-moe-teal bg-white border border-dashed border-moe-teal/50 rounded-lg py-1.5 cursor-pointer hover:bg-teal-50">
+                                <i class="fa-solid fa-image ml-1"></i> رفع صورة (شكر وتقدير / حضور)
+                                <input type="file" accept="image/*" class="hidden" onchange="handleTitleImageUpload(event)">
+                            </label>
+                            <button onclick="clearTitleImage()" class="text-[10px] text-red-500 px-2.5 bg-white border border-slate-200 rounded-lg" title="حذف صورة العنوان"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div id="title-img-controls" class="hidden space-y-1 pt-1">
+                            <div class="flex justify-between text-[10px] font-bold text-slate-600">
+                                <span>حجم صورة العنوان:</span>
+                                <span><span id="title-img-size-val">75</span>px</span>
+                            </div>
+                            <input type="range" id="title-img-size" min="30" max="150" value="75" oninput="document.getElementById('title-img-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
+                        </div>
                     </div>
+
                     <div>
                         <label class="text-[11px] font-bold text-slate-600 block mb-1">السطر الافتتاحي (متوسط أعلى الاسم)</label>
                         <input type="text" id="cert-intro-input" value="تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور}" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
                     </div>
+
+                    <!-- Name & National ID Box Controls (NO BORDER) -->
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
-                                <input type="checkbox" id="toggle-name-box" checked onchange="renderPreview()" class="accent-moe-green"> إظهار مستطيل خلف الاسم والهوية
+                                <input type="checkbox" id="toggle-name-box" checked onchange="renderPreview()" class="accent-moe-green"> خلفية مستطيل (بدون إطار)
                             </label>
                             <div class="flex items-center gap-1">
-                                <span class="text-[10px] font-bold text-slate-500">الخلفية:</span>
+                                <span class="text-[10px] font-bold text-slate-500">اللون:</span>
                                 <input type="color" id="name-box-bg" value="#f0fdfa" onchange="renderPreview()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
                             </div>
                         </div>
                         <div class="flex items-center justify-between">
                             <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
-                                <input type="checkbox" id="toggle-nid" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رقم الهوية تحت الاسم
+                                <input type="checkbox" id="toggle-nid" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رقم الهوية
                             </label>
-                            <span class="text-[11px] font-bold text-slate-500">حجم الاسم: <span id="name-size-val">28</span>px</span>
+                            <select id="nid-layout" onchange="renderPreview()" class="text-[10px] font-bold border border-slate-200 rounded px-1.5 py-0.5 bg-white">
+                                <option value="row" selected>بجوار الاسم</option>
+                                <option value="col">تحت الاسم</option>
+                            </select>
                         </div>
-                        <input type="range" id="cert-name-size" min="18" max="42" value="28" oninput="document.getElementById('name-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                            <span>إزاحة رقم الهوية عن الاسم:</span>
+                            <span><span id="nid-gap-val">24</span>px</span>
+                        </div>
+                        <input type="range" id="nid-gap" min="4" max="90" value="24" oninput="document.getElementById('nid-gap-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
                     </div>
+
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="text-[11px] font-bold text-slate-600">بقية الصيغة (Enter لسطر جديد)</label>
@@ -377,46 +412,72 @@
                     <div id="extra-lines-container" class="space-y-1.5"></div>
                 </div>
 
-                <!-- Fonts & Colors -->
+                <!-- Fonts & Sizes (ALL ELEMENTS) -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-font text-moe-green"></i> الخطوط والألوان والتوقيعات</h3>
+                    <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-font text-moe-green"></i> الخطوط والألوان والأحجام</h3>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="text-[11px] font-bold text-slate-600 block mb-1">نوع خط الشهادة</label>
                             <select id="cert-font" onchange="renderPreview()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs"></select>
                         </div>
                         <div>
-                            <label class="text-[11px] font-bold text-slate-600 block mb-1">حجم النص: <span id="fsize-val">19</span>px</label>
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1">نوع خط التوقيعات</label>
+                            <select id="sig-font" onchange="renderPreview()" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div class="flex flex-col items-center bg-slate-50 p-1.5 rounded-lg">
+                            <span class="text-[10px] font-bold text-slate-600">الأساسي</span>
+                            <input type="color" id="color-primary" value="#006837" onchange="renderPreview()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                        <div class="flex flex-col items-center bg-slate-50 p-1.5 rounded-lg">
+                            <span class="text-[10px] font-bold text-slate-600">الثانوي</span>
+                            <input type="color" id="color-secondary" value="#C5A059" onchange="renderPreview()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                        <div class="flex flex-col items-center bg-slate-50 p-1.5 rounded-lg">
+                            <span class="text-[10px] font-bold text-slate-600">التوقيعات</span>
+                            <input type="color" id="sig-color" value="#1e293b" onchange="renderPreview()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                    </div>
+
+                    <!-- Individual Font Size Sliders -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2 text-[10px] font-bold text-slate-600">
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط الترويسة (البيانات الثابتة):</span><span id="hdr-fsize-val">13</span>px</div>
+                            <input type="range" id="header-font-size" min="9" max="20" value="13" oninput="document.getElementById('hdr-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط عنوان الشهادة:</span><span id="title-fsize-val">34</span>px</div>
+                            <input type="range" id="title-font-size" min="20" max="54" value="34" oninput="document.getElementById('title-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط السطر الافتتاحي:</span><span id="intro-fsize-val">18</span>px</div>
+                            <input type="range" id="intro-font-size" min="12" max="28" value="18" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط الاسم:</span><span id="name-size-val">28</span>px</div>
+                            <input type="range" id="cert-name-size" min="18" max="44" value="28" oninput="document.getElementById('name-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط رقم الهوية:</span><span id="nid-fsize-val">14</span>px</div>
+                            <input type="range" id="nid-font-size" min="10" max="24" value="14" oninput="document.getElementById('nid-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط بقية الصيغة:</span><span id="fsize-val">19</span>px</div>
                             <input type="range" id="cert-font-size" min="13" max="28" value="19" oninput="document.getElementById('fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg">
-                            <span class="text-[11px] font-bold text-slate-600">اللون الأساسي</span>
-                            <input type="color" id="color-primary" value="#006837" onchange="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط المدير ومنفذ الدورة:</span><span id="sig-fsize-val">13</span>px</div>
+                            <input type="range" id="sig-font-size" min="10" max="20" value="13" oninput="document.getElementById('sig-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
                         </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg">
-                            <span class="text-[11px] font-bold text-slate-600">اللون الثانوي</span>
-                            <input type="color" id="color-secondary" value="#C5A059" onchange="renderPreview()" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط الرقم المرجعي والتاريخ:</span><span id="ref-fsize-val">10</span>px</div>
+                            <input type="range" id="ref-font-size" min="8" max="16" value="10" oninput="document.getElementById('ref-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-slate-500">
                         </div>
                     </div>
-                    <!-- Controls for Signature Titles & Names Font -->
-                    <div class="pt-2 border-t border-slate-100 space-y-2">
-                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                            <span>خط المسميات والتوقيعات</span>
-                            <span class="text-slate-500">الحجم: <span id="sig-fsize-val">13</span>px</span>
-                        </div>
-                        <input type="range" id="sig-font-size" min="10" max="20" value="13" oninput="document.getElementById('sig-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="sig-font" onchange="renderPreview()" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"></select>
-                            <div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded-lg">
-                                <span class="text-[10px] font-bold text-slate-600">لون الأسماء</span>
-                                <input type="color" id="sig-color" value="#1e293b" onchange="renderPreview()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
-                            </div>
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
-                        <input type="checkbox" id="toggle-qr" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رمز التحقق الإلكتروني (QR Code)
+
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-2 border-t border-slate-100">
+                        <input type="checkbox" id="toggle-qr" checked onchange="renderPreview()" class="accent-moe-green"> إظهار الباركود / رمز التحقق (QR Code)
                     </label>
                     <!-- Custom Font Upload -->
                     <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -466,7 +527,7 @@
                 <!-- Excel / CSV Import -->
                 <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-excel text-emerald-600"></i> استيراد من Excel أو CSV</h3>
-                    <p class="text-xs text-slate-500">الأعمدة المدعومة: الاسم، الدور (المعلم/الطالب)، البرنامج، التاريخ، عدد الساعات، البريد الإلكتروني.</p>
+                    <p class="text-xs text-slate-500">الأعمدة المدعومة: الاسم، رقم الهوية، الدور (المعلم/الطالب)، البرنامج، التاريخ، عدد الساعات، البريد الإلكتروني.</p>
                     <label class="block text-center border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-2xl p-6 cursor-pointer transition">
                         <i class="fa-solid fa-cloud-arrow-up text-3xl text-emerald-600 mb-2"></i>
                         <div class="text-sm font-bold text-slate-700">اضغط لاختيار ملف Excel / CSV</div>
@@ -580,7 +641,6 @@
                     <stop offset="100%" stop-color="#379D66"/>
                 </linearGradient>
             </defs>
-            <!-- نقاط شعار وزارة التعليم المعتمد (الكتاب المفتوح) -->
             <g fill="url(#moeGradOfficial)">
                 <circle cx="48" cy="30" r="10.5"/>
                 <circle cx="75" cy="32" r="9.5"/>
@@ -647,6 +707,7 @@
         window.state = {
             theme: 'theme-royal',
             logo: null,
+            titleImage: null,
             sigPrincipal: null,
             sigTrainer: null,
             customBg: null,
@@ -815,10 +876,33 @@
         function toggleDefaultBorder() { state.hideDefaultBorder = document.getElementById('hide-default-border').checked; setTheme(state.theme); }
         function clearCustomBg() { state.customBg = null; document.getElementById('custom-bg-controls').classList.add('hidden'); setTheme(state.theme); }
 
+        // Title Image Upload
+        function handleTitleImageUpload(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = e => {
+                state.titleImage = e.target.result;
+                try { localStorage.setItem('itqan_title_img', state.titleImage); } catch (err) {}
+                document.getElementById('title-img-controls').classList.remove('hidden');
+                document.getElementById('hide-title-text').checked = true;
+                renderPreview();
+                showToast('تم رفع صورة عنوان الشهادة بنجاح');
+            };
+            r.readAsDataURL(file);
+        }
+        function clearTitleImage() {
+            state.titleImage = null;
+            localStorage.removeItem('itqan_title_img');
+            document.getElementById('title-img-controls').classList.add('hidden');
+            document.getElementById('hide-title-text').checked = false;
+            renderPreview();
+            showToast('تم حذف صورة العنوان');
+        }
+
         // Static Fields & Roles
         function renderStaticFieldsEditor() {
             const c = document.getElementById('static-fields-container');
-            c.innerHTML = state.staticFields.filter(f => !f.role).map((f, idx) => `
+            c.innerHTML = state.staticFields.filter(f => !f.role).map((f) => `
                 <div class="flex items-center gap-1.5">
                     <input type="checkbox" ${f.visible ? 'checked' : ''} onchange="toggleStaticField('${f.id}')" class="accent-moe-green">
                     <input type="text" value="${f.label}" oninput="updateStaticField('${f.id}', this.value)" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 text-xs">
@@ -943,7 +1027,12 @@
 
         // Certificate Builder
         function buildCertificateHTML(d, refCode = 'IMN-2026-DEMO') {
+            const hideTitleText = document.getElementById('hide-title-text')?.checked ?? false;
             const title = document.getElementById('cert-title-input').value;
+            const titleSize = document.getElementById('title-font-size')?.value || 34;
+            const titleImgSize = document.getElementById('title-img-size')?.value || 75;
+            const hdrSize = document.getElementById('header-font-size')?.value || 13;
+            const introSize = document.getElementById('intro-font-size')?.value || 18;
             let intro = (document.getElementById('cert-intro-input')?.value || 'تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور}')
                 .replaceAll('{الدور}', d.role || 'المعلم')
                 .replaceAll('{الاسم}', d.name || '---');
@@ -952,12 +1041,16 @@
             const font = document.getElementById('cert-font').value;
             const fsize = document.getElementById('cert-font-size').value;
             const nameSize = document.getElementById('cert-name-size')?.value || 28;
+            const nidSize = document.getElementById('nid-font-size')?.value || 14;
             const showNameBox = document.getElementById('toggle-name-box')?.checked ?? true;
             const nameBoxBg = document.getElementById('name-box-bg')?.value || '#f0fdfa';
             const showNid = document.getElementById('toggle-nid')?.checked ?? true;
+            const nidLayout = document.getElementById('nid-layout')?.value || 'row';
+            const nidGap = document.getElementById('nid-gap')?.value || 24;
             const sigFont = document.getElementById('sig-font')?.value || font;
             const sigSize = document.getElementById('sig-font-size')?.value || 13;
             const sigColor = document.getElementById('sig-color')?.value || '#1e293b';
+            const refSize = document.getElementById('ref-font-size')?.value || 10;
             const primary = document.getElementById('color-primary').value;
             const secondary = document.getElementById('color-secondary').value;
             const showQR = document.getElementById('toggle-qr').checked;
@@ -977,19 +1070,30 @@
             const tParts = tf ? tf.label.split(':') : ['', ''];
 
             const logoHTML = state.logo ? `<img src="${state.logo}" class="h-16 sm:h-20 w-auto mx-auto object-contain" alt="الشعار">` : defaultMoeLogoSVG;
-            const sigPHTML = state.sigPrincipal ? `<img src="${state.sigPrincipal}" class="h-9 mx-auto object-contain -my-1" alt="توقيع المدير">` : `<div class="h-5"></div>`;
-            const sigTHTML = state.sigTrainer ? `<img src="${state.sigTrainer}" class="h-9 mx-auto object-contain -my-1" alt="توقيع منفذ الدورة">` : `<div class="h-5"></div>`;
+            const sigPHTML = state.sigPrincipal ? `<img src="${state.sigPrincipal}" class="h-8 mx-auto object-contain -my-1" alt="توقيع المدير">` : `<div class="h-4"></div>`;
+            const sigTHTML = state.sigTrainer ? `<img src="${state.sigTrainer}" class="h-8 mx-auto object-contain -my-1" alt="توقيع منفذ الدورة">` : `<div class="h-4"></div>`;
             const bgImg = state.customBg ? `<img src="${state.customBg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${state.customBgFit};opacity:${state.customBgOpacity/100};pointer-events:none;z-index:0;">` : '';
 
+            // Title block (custom uploaded image OR text OR blank)
+            let titleHTML = '';
+            if (state.titleImage) {
+                titleHTML = `<img src="${state.titleImage}" style="height:${titleImgSize}px;" class="mx-auto object-contain mb-1" alt="عنوان الشهادة">`;
+            } else if (!hideTitleText) {
+                titleHTML = `<h2 class="font-extrabold mb-1 leading-tight" style="color:${primary};font-size:${titleSize}px;">${title}</h2>`;
+            } else {
+                titleHTML = `<div style="height:36px;"></div>`;
+            }
+
+            // Name & National ID Box (NO BORDER)
             const nameBoxStyle = showNameBox
-                ? `background-color:${nameBoxBg};border:1.5px solid ${secondary};border-radius:14px;padding:8px 34px;display:inline-block;min-width:260px;`
-                : `padding:4px 16px;display:inline-block;`;
+                ? `background-color:${nameBoxBg};border:none;border-radius:12px;padding:8px 34px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;min-width:260px;`
+                : `padding:4px 16px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;`;
 
             return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}
                 <div class="relative z-10 flex flex-col justify-between h-full" style="font-family:${font};">
                     <!-- Header -->
-                    <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}40;">
-                        <div class="text-right text-xs sm:text-sm font-bold leading-snug" style="color:${primary};width:35%;">
+                    <div class="flex justify-between items-center border-b pb-2.5" style="border-color:${secondary}40;">
+                        <div class="text-right font-bold leading-snug" style="color:${primary};width:35%;font-size:${hdrSize}px;">
                             ${hf.slice(0,4).map(f=>`<div>${f.label}</div>`).join('')}
                         </div>
                         <div class="w-[30%] flex justify-center">${logoHTML}</div>
@@ -997,25 +1101,25 @@
                     </div>
 
                     <!-- Body -->
-                    <div class="my-auto py-3 px-4 text-center space-y-2.5">
-                        <h2 class="text-2xl sm:text-4xl font-extrabold mb-2" style="color:${primary};">${title}</h2>
+                    <div class="my-auto py-2 px-4 text-center space-y-2">
+                        ${titleHTML}
                         <!-- Intro Line -->
-                        <div class="font-bold text-slate-800 text-center" style="font-size:${fsize}px;">${intro}</div>
-                        <!-- Name & National ID Box -->
+                        <div class="font-bold text-slate-800 text-center" style="font-size:${introSize}px;">${intro}</div>
+                        <!-- Name & National ID Box (No Border) -->
                         <div class="py-1 text-center">
                             <div style="${nameBoxStyle}">
                                 <div class="font-extrabold leading-tight" style="color:${primary};font-size:${nameSize}px;">${d.name || '---'}</div>
-                                ${showNid ? `<div class="text-xs font-bold text-slate-600 mt-0.5">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>` : ''}
+                                ${showNid ? `<div class="font-bold text-slate-600" style="font-size:${nidSize}px;">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>` : ''}
                             </div>
                         </div>
                         <!-- Remaining Certificate Body -->
                         <div class="leading-relaxed text-slate-800 px-2" style="font-size:${fsize}px;text-align:${bodyAlign};">${body}</div>
-                        ${state.extraLines.map(l=>`<p class="mt-1 text-slate-600" style="font-size:${Math.max(12, fsize-3)}px">${l}</p>`).join('')}
+                        ${state.extraLines.map(l=>`<p class="mt-0.5 text-slate-600" style="font-size:${Math.max(11, fsize-3)}px">${l}</p>`).join('')}
                     </div>
 
-                    <!-- Signatures & QR (Compact Vertical Spacing) -->
-                    <div class="space-y-1.5">
-                        <div class="flex items-end justify-between px-4" style="font-family:${sigFont};">
+                    <!-- Signatures & QR (Lifted cleanly inside border) -->
+                    <div class="space-y-1.5 mb-2">
+                        <div class="flex items-end justify-between px-6" style="font-family:${sigFont};">
                             <div class="text-center w-1/3 leading-tight">
                                 <div class="font-bold" style="color:${primary};font-size:${sigSize}px;">${tParts[0] || ''}</div>
                                 ${sigTHTML}
@@ -1032,7 +1136,7 @@
                         </div>
 
                         <!-- Bottom Ref & Date Bar -->
-                        <div class="flex justify-between items-center pt-1.5 border-t text-[10px] font-bold text-slate-500 px-2" style="border-color:${secondary}30;">
+                        <div class="flex justify-between items-center pt-1.5 border-t font-bold text-slate-500 px-4" style="border-color:${secondary}30;font-size:${refSize}px;">
                             <span>الرقم المرجعي: <span class="font-mono text-slate-700">${refCode}</span></span>
                             <span>التاريخ: ${d.date || '---'}</span>
                         </div>
@@ -1046,7 +1150,7 @@
             const el = document.getElementById('certificate-preview');
             el.innerHTML = buildCertificateHTML(d, 'IMN-2026-DEMO');
             el.querySelectorAll('.qr-box').forEach(box => {
-                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 54, height: 54 });
             });
         }
 
@@ -1178,7 +1282,7 @@
             const d = state.recipients[idx] || {};
             pa.innerHTML = `<div class="cert-canvas print-cert-page ${state.customBg && state.hideDefaultBorder ? '' : state.theme}">${buildCertificateHTML(d, 'IMN-2026-DEMO')}</div>`;
             pa.querySelectorAll('.qr-box').forEach(box => {
-                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 54, height: 54 });
             });
             setTimeout(() => window.print(), 250);
         }
@@ -1189,7 +1293,7 @@
                 return `<div class="cert-canvas print-cert-page ${state.customBg && state.hideDefaultBorder ? '' : state.theme}">${buildCertificateHTML(d, ref)}</div>`;
             }).join('');
             pa.querySelectorAll('.qr-box').forEach(box => {
-                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 58, height: 58 });
+                new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 54, height: 54 });
             });
             setTimeout(() => window.print(), 350);
         }
@@ -1218,6 +1322,11 @@
         window.onload = function() {
             if (typeof pdfjsLib !== 'undefined') pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
             state.logo = localStorage.getItem('itqan_custom_logo') || null;
+            state.titleImage = localStorage.getItem('itqan_title_img') || null;
+            if (state.titleImage) {
+                document.getElementById('title-img-controls').classList.remove('hidden');
+                document.getElementById('hide-title-text').checked = true;
+            }
             state.sigPrincipal = localStorage.getItem('itqan_sig_principal') || null;
             state.sigTrainer = localStorage.getItem('itqan_sig_trainer') || null;
             populateFontSelects(); loadSavedCustomFonts(); loadUploadedTemplates();
