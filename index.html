@@ -240,7 +240,7 @@
                             <span class="text-xs font-extrabold text-moe-green">صندوق الاسم ورقم الهوية</span>
                             <button onclick="resetTextPositions()" class="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-bold hover:bg-slate-50">↺ إعادة التوسيط</button>
                         </div>
-                        <p class="text-[10px] text-slate-600">اضغط على الاسم أو رقم الهوية أو المستطيل كاملاً في الشهادة واسحبه بالماوس أو حرّكه بأسهم الكيبورد (↑ ↓ ← →) واضغط Shift لتحريك أسرع (10px).</p>
+                        <p class="text-[10px] text-slate-600">اضغط على الاسم أو رقم الهوية أو المستطيل كاملاً في الشهادة واسحبه بالماوس لوضعه في المكان المثالي على السطر.</p>
 
                         <div class="flex flex-wrap gap-3 text-[11px] font-bold">
                             <label class="flex items-center gap-1 cursor-pointer">
@@ -255,11 +255,11 @@
                         <div class="grid grid-cols-2 gap-2">
                             <select id="nid-layout" onchange="renderPreview()" class="px-2 py-1 rounded-lg border text-[11px] font-bold bg-white">
                                 <option value="row" selected>بجوار الاسم (نفس الخط واللون)</option>
+                        <div class="grid grid-cols-1 gap-2">
+                            <select id="nid-layout" onchange="renderPreview()" class="px-2 py-1 rounded-lg border text-[11px] font-bold bg-white">
+                                <option value="row" selected>بجوار الاسم (نفس الخط واللون)</option>
                                 <option value="col">تحت الاسم (التصميم المستقل)</option>
                             </select>
-                            <label class="flex items-center gap-1 text-[10px] font-bold cursor-pointer">
-                                <input type="checkbox" id="sync-nid-size" checked onchange="renderPreview()" class="accent-moe-green"> توحيد حجم الهوية مع الاسم
-                            </label>
                         </div>
                         <div>
                             <div class="flex justify-between text-[10px] font-bold"><span>المسافة بين الاسم ورقم الهوية:</span><span id="nid-gap-val">24</span>px</div>
@@ -306,8 +306,12 @@
                     <!-- Individual Font Size Sliders (restored balanced defaults, name & nid = 20px) -->
                     <div class="pt-2 border-t border-slate-100 space-y-2 text-[10px] font-bold text-slate-600">
                         <div>
-                            <div class="flex justify-between"><span>حجم خط الترويسة (البيانات الثابتة):</span><span id="hdr-fsize-val">15</span>px</div>
-                            <input type="range" id="header-font-size" min="1" max="28" value="15" oninput="document.getElementById('hdr-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط الاسم:</span><span id="name-size-val">24</span>px</div>
+                            <input type="range" id="cert-name-size" min="1" max="50" value="24" oninput="document.getElementById('name-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
+                        <div>
+                            <div class="flex justify-between"><span>حجم خط رقم الهوية (عندما يكون تحت الاسم):</span><span id="nid-fsize-val">16</span>px</div>
+                            <input type="range" id="nid-font-size" min="1" max="50" value="16" oninput="document.getElementById('nid-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
                         </div>
                         <div>
                             <div class="flex justify-between"><span>حجم خط عنوان الشهادة:</span><span id="title-fsize-val">38</span>px</div>
@@ -794,7 +798,7 @@
                     state.selectedDragKey = key;
                     canvas.querySelectorAll('.draggable-el').forEach(x => x.classList.remove('selected-drag'));
                     el.classList.add('selected-drag');
-                    document.getElementById('drag-status').textContent = `المحدد الآن: ${DRAG_LABELS[key] || key} (اسحب بالماوس أو استخدم أسهم الكيبورد)`;
+                    document.getElementById('drag-status').textContent = `المحدد الآن: ${DRAG_LABELS[key] || key} (اسحب بالماوس لتحريكه)`;
 
                     const startX = e.clientX;
                     const startY = e.clientY;
@@ -815,22 +819,6 @@
             });
         }
 
-        window.addEventListener('keydown', (e) => {
-            if (!state.selectedDragKey) return;
-            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-            const step = e.shiftKey ? 10 : 1;
-            const off = state.dragOffsets[state.selectedDragKey];
-            let moved = false;
-            if (e.key === 'ArrowRight') { off.x += step; moved = true; }
-            else if (e.key === 'ArrowLeft') { off.x -= step; moved = true; }
-            else if (e.key === 'ArrowUp') { off.y -= step; moved = true; }
-            else if (e.key === 'ArrowDown') { off.y += step; moved = true; }
-            if (moved) {
-                e.preventDefault();
-                renderPreview();
-            }
-        });
-
         // Build Certificate HTML
         function buildCertificateHTML(d, refCode = 'IMN-2026-DEMO') {
             const hideTitleText = document.getElementById('hide-title-text')?.checked ?? false;
@@ -846,9 +834,9 @@
             const bodyAlign = document.getElementById('cert-body-align')?.value || 'center';
             const font = document.getElementById('cert-font').value;
             const fsize = document.getElementById('cert-font-size').value;
-            const nameSize = document.getElementById('cert-name-size')?.value || 20;
-            const syncNidSize = document.getElementById('sync-nid-size')?.checked ?? true;
-            const nidSize = syncNidSize ? nameSize : (document.getElementById('nid-font-size')?.value || 20);
+            const nameSize = document.getElementById('cert-name-size')?.value || 24;
+            const nidLayout = document.getElementById('nid-layout')?.value || 'row';
+            const nidSize = nidLayout === 'row' ? nameSize : (document.getElementById('nid-font-size')?.value || 16);
             const showNameBox = document.getElementById('toggle-name-box')?.checked ?? true;
             const nameBoxBg = document.getElementById('name-box-bg')?.value || '#f0fdfa';
             const showNid = document.getElementById('toggle-nid')?.checked ?? true;
