@@ -59,7 +59,7 @@
             padding: 30px 44px 44px 44px;
             box-sizing: border-box;
         }
-        /* Draggable Elements inside preview */
+        /* Draggable & Keyboard-selectable Elements inside preview */
         .draggable-el {
             cursor: grab;
             user-select: none;
@@ -72,9 +72,14 @@
             outline-offset: 4px;
             border-radius: 6px;
         }
+        .draggable-el.selected-drag {
+            outline: 2px solid #006837 !important;
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
         .draggable-el.dragging {
             cursor: grabbing;
-            outline: 2px solid #008B8B;
+            outline: 2px solid #008B8B !important;
             outline-offset: 4px;
             z-index: 30;
         }
@@ -389,7 +394,7 @@
                         <input type="text" id="cert-intro-input" value="تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور}" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
                     </div>
 
-                    <!-- Name & National ID Box Controls (NO BORDER + DRAG & DROP) -->
+                    <!-- Name & National ID Box Controls (NO BORDER + DRAG & KEYBOARD) -->
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
@@ -405,18 +410,24 @@
                                 <input type="checkbox" id="toggle-nid" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رقم الهوية
                             </label>
                             <select id="nid-layout" onchange="renderPreview()" class="text-[10px] font-bold border border-slate-200 rounded px-1.5 py-0.5 bg-white">
-                                <option value="row" selected>بجوار الاسم (نفس الخط والحجم واللون)</option>
-                                <option value="col">تحت الاسم (التصميم المستقل)</option>
+                                <option value="row" selected>بجوار الاسم</option>
+                                <option value="col">تحت الاسم</option>
                             </select>
                         </div>
+                        <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="sync-nid-size" onchange="renderPreview()" class="accent-moe-teal"> توحيد حجم خط رقم الهوية مع الاسم تلقائياً
+                        </label>
                         <div class="flex justify-between text-[10px] font-bold text-slate-500">
                             <span>إزاحة رقم الهوية عن الاسم:</span>
                             <span><span id="nid-gap-val">24</span>px</span>
                         </div>
                         <input type="range" id="nid-gap" min="4" max="90" value="24" oninput="document.getElementById('nid-gap-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
-                        <div class="pt-1 border-t border-slate-200 flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold text-moe-teal"><i class="fa-solid fa-up-down-left-right ml-1"></i> يمكنك سحب الاسم أو الهوية بالمؤشر مباشرة</span>
-                            <button onclick="resetTextPositions()" class="text-[10px] font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2 py-1 rounded-lg whitespace-nowrap">إعادة التوسيط</button>
+                        <div class="pt-1 border-t border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold text-moe-teal"><i class="fa-solid fa-up-down-left-right ml-1"></i> اسحب بالماوس أو حرّك بأسهم الكيبورد</span>
+                                <button onclick="resetTextPositions()" class="text-[10px] font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2 py-1 rounded-lg whitespace-nowrap">إعادة التوسيط</button>
+                            </div>
+                            <div class="text-[9px] text-slate-500">المحدد حالياً للتحريك بالكيبورد: <span id="selected-drag-label" class="font-bold text-moe-green">اضغط على الاسم أو الهوية</span> (↑↓←→)</div>
                         </div>
                     </div>
 
@@ -483,12 +494,12 @@
                             <input type="range" id="intro-font-size" min="1" max="36" value="18" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط الاسم:</span><span id="name-size-val">28</span>px</div>
+                            <div class="flex justify-between"><span>حجم خط الاسم (مستقل):</span><span id="name-size-val">28</span>px</div>
                             <input type="range" id="cert-name-size" min="1" max="50" value="28" oninput="document.getElementById('name-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط رقم الهوية (عند وضعه أسفل الاسم):</span><span id="nid-fsize-val">14</span>px</div>
-                            <input type="range" id="nid-font-size" min="1" max="30" value="14" oninput="document.getElementById('nid-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                            <div class="flex justify-between"><span>حجم خط رقم الهوية (مستقل - تحت أو بجوار):</span><span id="nid-fsize-val">18</span>px</div>
+                            <input type="range" id="nid-font-size" min="1" max="50" value="18" oninput="document.getElementById('nid-fsize-val').textContent=this.value; document.getElementById('sync-nid-size').checked=false; renderPreview()" class="w-full accent-moe-teal">
                         </div>
                         <div>
                             <div class="flex justify-between"><span>حجم خط بقية الصيغة:</span><span id="fsize-val">19</span>px</div>
@@ -742,6 +753,7 @@
             customBgFit: 'cover',
             customBgOpacity: 100,
             hideDefaultBorder: true,
+            selectedDragKey: null,
             dragOffsets: {
                 box: { x: 0, y: 0 },
                 name: { x: 0, y: 0 },
@@ -763,6 +775,12 @@
             ],
             archive: JSON.parse(localStorage.getItem('itqan_archive') || '[]'),
             isAuthenticated: sessionStorage.getItem('itqan_auth') === '1'
+        };
+
+        const DRAG_LABELS = {
+            box: 'المستطيل كاملاً (الاسم + الهوية)',
+            name: 'الاسم فقط',
+            nid: 'رقم الهوية فقط'
         };
 
         // Toast Helper
@@ -842,7 +860,7 @@
             if (tab === 'import') renderRecipientsTable();
         }
 
-        // Drag & Drop Logic for Name & National ID
+        // Drag & Drop + Keyboard Arrow Keys Logic for Name & National ID
         function resetTextPositions() {
             state.dragOffsets = {
                 box: { x: 0, y: 0 },
@@ -853,6 +871,14 @@
             showToast('تمت إعادة توسيط الاسم ورقم الهوية بنجاح');
         }
 
+        function updateSelectedDragUI() {
+            const lbl = document.getElementById('selected-drag-label');
+            if (lbl) lbl.textContent = state.selectedDragKey ? (DRAG_LABELS[state.selectedDragKey] || state.selectedDragKey) : 'اضغط على الاسم أو الهوية';
+            document.querySelectorAll('#certificate-preview .draggable-el').forEach(el => {
+                el.classList.toggle('selected-drag', el.dataset.dragKey === state.selectedDragKey);
+            });
+        }
+
         function attachDragHandlers(container) {
             const els = container.querySelectorAll('.draggable-el');
             els.forEach(el => {
@@ -860,6 +886,9 @@
                     e.stopPropagation();
                     const key = el.dataset.dragKey;
                     if (!key || !state.dragOffsets[key]) return;
+                    state.selectedDragKey = key;
+                    updateSelectedDragUI();
+
                     el.classList.add('dragging');
                     el.setPointerCapture(e.pointerId);
 
@@ -887,7 +916,30 @@
                     el.addEventListener('pointerup', onUp);
                 });
             });
+            updateSelectedDragUI();
         }
+
+        // Keyboard Arrow Support
+        document.addEventListener('keydown', (e) => {
+            if (!state.selectedDragKey) return;
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            const step = e.shiftKey ? 10 : 1;
+            const off = state.dragOffsets[state.selectedDragKey];
+            if (!off) return;
+
+            let moved = false;
+            if (e.key === 'ArrowUp') { off.y -= step; moved = true; }
+            else if (e.key === 'ArrowDown') { off.y += step; moved = true; }
+            else if (e.key === 'ArrowLeft') { off.x -= step; moved = true; }
+            else if (e.key === 'ArrowRight') { off.x += step; moved = true; }
+
+            if (moved) {
+                e.preventDefault();
+                const el = document.querySelector(`#certificate-preview .draggable-el[data-drag-key="${state.selectedDragKey}"]`);
+                if (el) el.style.transform = `translate(${off.x}px, ${off.y}px)`;
+            }
+        });
 
         // Themes & Templates
         function setTheme(theme) {
@@ -1127,7 +1179,8 @@
             const font = document.getElementById('cert-font').value;
             const fsize = document.getElementById('cert-font-size').value;
             const nameSize = document.getElementById('cert-name-size')?.value || 28;
-            const nidSize = document.getElementById('nid-font-size')?.value || 14;
+            const syncNidSize = document.getElementById('sync-nid-size')?.checked ?? false;
+            const nidSize = syncNidSize ? nameSize : (document.getElementById('nid-font-size')?.value || 18);
             const showNameBox = document.getElementById('toggle-name-box')?.checked ?? true;
             const nameBoxBg = document.getElementById('name-box-bg')?.value || '#f0fdfa';
             const showNid = document.getElementById('toggle-nid')?.checked ?? true;
@@ -1175,15 +1228,15 @@
             const offName = state.dragOffsets?.name || { x: 0, y: 0 };
             const offNid = state.dragOffsets?.nid || { x: 0, y: 0 };
 
-            // Name & National ID Box (NO BORDER, draggable container & inner elements)
+            // Name & National ID Box (NO BORDER, draggable + keyboard movable)
             const nameBoxStyle = showNameBox
                 ? `background-color:${nameBoxBg};border:none;border-radius:12px;padding:8px 34px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;min-width:260px;transform:translate(${offBox.x}px, ${offBox.y}px);`
                 : `padding:4px 16px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
 
             const nidHTML = showNid
                 ? (nidLayout === 'row'
-                    ? `<div class="draggable-el font-extrabold leading-tight" data-drag-key="nid" title="اسحب لتحريك رقم الهوية" style="color:${primary};font-size:${nameSize}px;font-family:${font};transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: ${d.nationalId || '---'}</div>`
-                    : `<div class="draggable-el font-bold text-slate-600" data-drag-key="nid" title="اسحب لتحريك رقم الهوية" style="font-size:${nidSize}px;transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>`)
+                    ? `<div class="draggable-el font-extrabold leading-tight" data-drag-key="nid" title="اضغط للتحريك بالماوس أو أسهم الكيبورد" style="color:${primary};font-size:${nidSize}px;font-family:${font};transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: ${d.nationalId || '---'}</div>`
+                    : `<div class="draggable-el font-bold text-slate-600" data-drag-key="nid" title="اضغط للتحريك بالماوس أو أسهم الكيبورد" style="font-size:${nidSize}px;transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>`)
                 : '';
 
             return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}
@@ -1202,10 +1255,10 @@
                         ${titleHTML}
                         <!-- Intro Line -->
                         <div class="font-bold text-slate-800 text-center" style="font-size:${introSize}px;">${intro}</div>
-                        <!-- Name & National ID Box (No Border, Draggable) -->
+                        <!-- Name & National ID Box (No Border, Draggable + Keyboard) -->
                         <div class="py-1 text-center">
-                            <div class="draggable-el" data-drag-key="box" title="اسحب لتحريك الاسم والهوية معاً" style="${nameBoxStyle}">
-                                <div class="draggable-el font-extrabold leading-tight" data-drag-key="name" title="اسحب لتحريك الاسم فقط" style="color:${primary};font-size:${nameSize}px;font-family:${font};transform:translate(${offName.x}px, ${offName.y}px);">${d.name || '---'}</div>
+                            <div class="draggable-el" data-drag-key="box" title="اضغط لتحريك الاسم والهوية معاً" style="${nameBoxStyle}">
+                                <div class="draggable-el font-extrabold leading-tight" data-drag-key="name" title="اضغط لتحريك الاسم فقط" style="color:${primary};font-size:${nameSize}px;font-family:${font};transform:translate(${offName.x}px, ${offName.y}px);">${d.name || '---'}</div>
                                 ${nidHTML}
                             </div>
                         </div>
