@@ -59,6 +59,25 @@
             padding: 30px 44px 44px 44px;
             box-sizing: border-box;
         }
+        /* Draggable Elements inside preview */
+        .draggable-el {
+            cursor: grab;
+            user-select: none;
+            position: relative;
+            display: inline-block;
+            transition: outline 0.15s ease;
+        }
+        .draggable-el:hover {
+            outline: 1.5px dashed rgba(0, 139, 139, 0.65);
+            outline-offset: 4px;
+            border-radius: 6px;
+        }
+        .draggable-el.dragging {
+            cursor: grabbing;
+            outline: 2px solid #008B8B;
+            outline-offset: 4px;
+            z-index: 30;
+        }
         /* Themes */
         .theme-royal {
             border: 12px solid #006837;
@@ -114,6 +133,10 @@
                 margin: 0 !important;
                 border-radius: 0 !important;
                 overflow: hidden;
+            }
+            .draggable-el {
+                outline: none !important;
+                cursor: default !important;
             }
         }
     </style>
@@ -242,16 +265,17 @@
                     </div>
                 </div>
 
-                <!-- Upload Template (Image / PDF) -->
+                <!-- Upload Template / Frame (Image / PDF) -->
                 <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
                     <div class="flex justify-between items-center">
-                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-image text-moe-teal"></i> رفع نموذج شهادة جاهز (صورة أو PDF)</h3>
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-image text-moe-teal"></i> رفع إطار شهادة فارغ (صورة أو PDF)</h3>
                         <span id="uploaded-templates-count" class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-full text-slate-600">0 قالب</span>
                     </div>
+                    <p class="text-[10px] text-slate-500">ارفع صورة أو PDF لإطار شهادة فارغ، وسيظهر الإطار خلف الكتابة الموجودة بالمنصة مباشرة مع إخفاء الإطار الافتراضي.</p>
                     <div class="flex gap-2">
-                        <input type="text" id="template-name-input" placeholder="اسم القالب (اختياري)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                        <input type="text" id="template-name-input" placeholder="اسم الإطار (اختياري)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
                         <label class="bg-moe-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer transition flex items-center gap-1">
-                            <i class="fa-solid fa-upload"></i> رفع قالب
+                            <i class="fa-solid fa-upload"></i> رفع إطار
                             <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handleTemplateUpload(event)">
                         </label>
                     </div>
@@ -270,7 +294,7 @@
                         </div>
                     </div>
                     <div id="uploaded-templates-list" class="grid grid-cols-2 gap-2 max-h-28 overflow-y-auto pt-1">
-                        <div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد قوالب مرفوعة بعد</div>
+                        <div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد إطارات مرفوعة بعد</div>
                     </div>
                 </div>
 
@@ -365,7 +389,7 @@
                         <input type="text" id="cert-intro-input" value="تُشهد إدارة ثانوية ابن منظور بجدة بأن {الدور}" oninput="renderPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">
                     </div>
 
-                    <!-- Name & National ID Box Controls (NO BORDER) -->
+                    <!-- Name & National ID Box Controls (NO BORDER + DRAG & DROP) -->
                     <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
@@ -381,8 +405,8 @@
                                 <input type="checkbox" id="toggle-nid" checked onchange="renderPreview()" class="accent-moe-green"> إظهار رقم الهوية
                             </label>
                             <select id="nid-layout" onchange="renderPreview()" class="text-[10px] font-bold border border-slate-200 rounded px-1.5 py-0.5 bg-white">
-                                <option value="row" selected>بجوار الاسم</option>
-                                <option value="col">تحت الاسم</option>
+                                <option value="row" selected>بجوار الاسم (نفس الخط والحجم واللون)</option>
+                                <option value="col">تحت الاسم (التصميم المستقل)</option>
                             </select>
                         </div>
                         <div class="flex justify-between text-[10px] font-bold text-slate-500">
@@ -390,6 +414,10 @@
                             <span><span id="nid-gap-val">24</span>px</span>
                         </div>
                         <input type="range" id="nid-gap" min="4" max="90" value="24" oninput="document.getElementById('nid-gap-val').textContent=this.value; renderPreview()" class="w-full accent-moe-teal">
+                        <div class="pt-1 border-t border-slate-200 flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold text-moe-teal"><i class="fa-solid fa-up-down-left-right ml-1"></i> يمكنك سحب الاسم أو الهوية بالمؤشر مباشرة</span>
+                            <button onclick="resetTextPositions()" class="text-[10px] font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-2 py-1 rounded-lg whitespace-nowrap">إعادة التوسيط</button>
+                        </div>
                     </div>
 
                     <div>
@@ -459,7 +487,7 @@
                             <input type="range" id="cert-name-size" min="18" max="44" value="28" oninput="document.getElementById('name-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
-                            <div class="flex justify-between"><span>حجم خط رقم الهوية:</span><span id="nid-fsize-val">14</span>px</div>
+                            <div class="flex justify-between"><span>حجم خط رقم الهوية (عند وضعه أسفل الاسم):</span><span id="nid-fsize-val">14</span>px</div>
                             <input type="range" id="nid-font-size" min="10" max="24" value="14" oninput="document.getElementById('nid-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
                         </div>
                         <div>
@@ -714,6 +742,11 @@
             customBgFit: 'cover',
             customBgOpacity: 100,
             hideDefaultBorder: true,
+            dragOffsets: {
+                box: { x: 0, y: 0 },
+                name: { x: 0, y: 0 },
+                nid: { x: 0, y: 0 }
+            },
             uploadedTemplates: [],
             customFonts: [],
             staticFields: [
@@ -809,6 +842,53 @@
             if (tab === 'import') renderRecipientsTable();
         }
 
+        // Drag & Drop Logic for Name & National ID
+        function resetTextPositions() {
+            state.dragOffsets = {
+                box: { x: 0, y: 0 },
+                name: { x: 0, y: 0 },
+                nid: { x: 0, y: 0 }
+            };
+            renderPreview();
+            showToast('تمت إعادة توسيط الاسم ورقم الهوية بنجاح');
+        }
+
+        function attachDragHandlers(container) {
+            const els = container.querySelectorAll('.draggable-el');
+            els.forEach(el => {
+                el.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    const key = el.dataset.dragKey;
+                    if (!key || !state.dragOffsets[key]) return;
+                    el.classList.add('dragging');
+                    el.setPointerCapture(e.pointerId);
+
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const origX = state.dragOffsets[key].x;
+                    const origY = state.dragOffsets[key].y;
+
+                    const onMove = (ev) => {
+                        const dx = ev.clientX - startX;
+                        const dy = ev.clientY - startY;
+                        state.dragOffsets[key].x = Math.round(origX + dx);
+                        state.dragOffsets[key].y = Math.round(origY + dy);
+                        el.style.transform = `translate(${state.dragOffsets[key].x}px, ${state.dragOffsets[key].y}px)`;
+                    };
+
+                    const onUp = (ev) => {
+                        el.classList.remove('dragging');
+                        el.releasePointerCapture(ev.pointerId);
+                        el.removeEventListener('pointermove', onMove);
+                        el.removeEventListener('pointerup', onUp);
+                    };
+
+                    el.addEventListener('pointermove', onMove);
+                    el.addEventListener('pointerup', onUp);
+                });
+            });
+        }
+
         // Themes & Templates
         function setTheme(theme) {
             state.theme = theme;
@@ -824,7 +904,7 @@
             const list = document.getElementById('uploaded-templates-list');
             document.getElementById('uploaded-templates-count').textContent = state.uploadedTemplates.length + ' قالب';
             if (!state.uploadedTemplates.length) {
-                list.innerHTML = '<div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد قوالب مرفوعة بعد</div>';
+                list.innerHTML = '<div class="col-span-2 text-center text-[11px] text-slate-400 py-2 bg-slate-50 rounded-lg">لا توجد إطارات مرفوعة بعد</div>';
                 return;
             }
             list.innerHTML = state.uploadedTemplates.map((tpl, i) => `
@@ -855,14 +935,20 @@
                 state.uploadedTemplates.push({ name, dataUrl });
                 try { localStorage.setItem(UPLOADED_TEMPLATES_KEY, JSON.stringify(state.uploadedTemplates)); } catch (e) {}
                 state.customBg = dataUrl;
+                state.hideDefaultBorder = true;
+                const hideChk = document.getElementById('hide-default-border');
+                if (hideChk) hideChk.checked = true;
                 document.getElementById('custom-bg-controls').classList.remove('hidden');
                 renderUploadedTemplatesList();
                 setTheme(state.theme);
-                showToast('تم رفع وتفعيل قالب الشهادة بنجاح');
+                showToast('تم رفع وتفعيل إطار الشهادة بنجاح');
             } catch (e) { showToast('تعذر قراءة الملف', 'error'); }
         }
         function applyUploadedTemplate(i) {
             state.customBg = state.uploadedTemplates[i].dataUrl;
+            state.hideDefaultBorder = true;
+            const hideChk = document.getElementById('hide-default-border');
+            if (hideChk) hideChk.checked = true;
             document.getElementById('custom-bg-controls').classList.remove('hidden');
             setTheme(state.theme);
         }
@@ -1084,10 +1170,21 @@
                 titleHTML = `<div style="height:36px;"></div>`;
             }
 
-            // Name & National ID Box (NO BORDER)
+            // Drag offsets
+            const offBox = state.dragOffsets?.box || { x: 0, y: 0 };
+            const offName = state.dragOffsets?.name || { x: 0, y: 0 };
+            const offNid = state.dragOffsets?.nid || { x: 0, y: 0 };
+
+            // Name & National ID Box (NO BORDER, draggable container & inner elements)
             const nameBoxStyle = showNameBox
-                ? `background-color:${nameBoxBg};border:none;border-radius:12px;padding:8px 34px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;min-width:260px;`
-                : `padding:4px 16px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;`;
+                ? `background-color:${nameBoxBg};border:none;border-radius:12px;padding:8px 34px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;min-width:260px;transform:translate(${offBox.x}px, ${offBox.y}px);`
+                : `padding:4px 16px;display:inline-flex;align-items:center;justify-content:center;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
+
+            const nidHTML = showNid
+                ? (nidLayout === 'row'
+                    ? `<div class="draggable-el font-extrabold leading-tight" data-drag-key="nid" title="اسحب لتحريك رقم الهوية" style="color:${primary};font-size:${nameSize}px;font-family:${font};transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: ${d.nationalId || '---'}</div>`
+                    : `<div class="draggable-el font-bold text-slate-600" data-drag-key="nid" title="اسحب لتحريك رقم الهوية" style="font-size:${nidSize}px;transform:translate(${offNid.x}px, ${offNid.y}px);">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>`)
+                : '';
 
             return `${bgImg}${(state.theme==='theme-creative'&&!(state.customBg&&state.hideDefaultBorder))?'<div class="theme-creative-inner"></div>':''}
                 <div class="relative z-10 flex flex-col justify-between h-full" style="font-family:${font};">
@@ -1105,11 +1202,11 @@
                         ${titleHTML}
                         <!-- Intro Line -->
                         <div class="font-bold text-slate-800 text-center" style="font-size:${introSize}px;">${intro}</div>
-                        <!-- Name & National ID Box (No Border) -->
+                        <!-- Name & National ID Box (No Border, Draggable) -->
                         <div class="py-1 text-center">
-                            <div style="${nameBoxStyle}">
-                                <div class="font-extrabold leading-tight" style="color:${primary};font-size:${nameSize}px;">${d.name || '---'}</div>
-                                ${showNid ? `<div class="font-bold text-slate-600" style="font-size:${nidSize}px;">رقم الهوية: <span class="font-mono">${d.nationalId || '---'}</span></div>` : ''}
+                            <div class="draggable-el" data-drag-key="box" title="اسحب لتحريك الاسم والهوية معاً" style="${nameBoxStyle}">
+                                <div class="draggable-el font-extrabold leading-tight" data-drag-key="name" title="اسحب لتحريك الاسم فقط" style="color:${primary};font-size:${nameSize}px;font-family:${font};transform:translate(${offName.x}px, ${offName.y}px);">${d.name || '---'}</div>
+                                ${nidHTML}
                             </div>
                         </div>
                         <!-- Remaining Certificate Body -->
@@ -1152,6 +1249,7 @@
             el.querySelectorAll('.qr-box').forEach(box => {
                 new QRCode(box, { text: window.location.href.split('#')[0] + '#verify=' + box.dataset.ref, width: 54, height: 54 });
             });
+            attachDragHandlers(el);
         }
 
         function updatePreviewDropdown() {
