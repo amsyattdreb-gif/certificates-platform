@@ -1178,6 +1178,20 @@
                         <div class="text-right font-bold leading-relaxed" style="color:${hdrColor};width:35%;">
                             ${hdrLines.map(x => `<div style="font-size:${x.size}px;">${x.text || ''}</div>`).join('')}
                         </div>
+                        <div class="draggable-el flex items-center justify-center" data-drag="logo" style="transform:translate(${logoPos.x}px, ${logoPos.y}px);height:${logoSize}px;">
+                            ${logoInner}
+                        </div>
+                        <div style="width:35%;"></div>
+                    </div>
+
+                    <!-- الوسط: العنوان والاسم والصيغة -->
+                    <div class="flex-1 flex flex-col items-center justify-center text-center space-y-4 py-2">
+                        ${!hideTitle
+                            ? `<h1 class="font-extrabold tracking-wide" style="font-size:${titleSize}px;color:${primary};">${titleText}</h1>`
+                            : (state.titleImg ? `<img src="${state.titleImg}" style="max-height:95px;width:auto;object-fit:contain;">` : '')
+                        }
+                        ${ornamentHTML}
+
                         <p class="font-bold" style="font-size:${introSize}px;color:${bodyTextColor};">${introText}</p>
 
                         <!-- صندوق الاسم ورقم الهوية -->
@@ -1198,7 +1212,7 @@
                     <div class="pt-2 pb-2">
                         <div class="grid grid-cols-3 items-end text-center" style="font-family:${sigFont};font-size:${sigSize}px;color:${sigColor};">
                             <div class="draggable-el space-y-1.5" data-drag="sig1" style="transform:translate(${sig1Pos.x}px, ${sig1Pos.y}px);">
-                                <div class="font-extrabold">${sig1Title}</div>
+                                <div class="font-extrabold" style="color:${primary};">${sig1Title}</div>
                                 ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:46px;margin:0 auto;object-fit:contain;pointer-events:none;">` : '<div class="h-4"></div>'}
                                 <div class="font-bold opacity-90">${sig1Name}</div>
                             </div>
@@ -1206,53 +1220,9 @@
                                 ${showQr ? `<div id="${qrId}" class="p-1 bg-white rounded-lg border border-slate-200 inline-block"></div>` : ''}
                             </div>
                             <div class="draggable-el space-y-1.5" data-drag="sig2" style="transform:translate(${sig2Pos.x}px, ${sig2Pos.y}px);">
-                                <div class="font-extrabold">${sig2Title}</div>
+                                <div class="font-extrabold" style="color:${primary};">${sig2Title}</div>
                                 ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:46px;margin:0 auto;object-fit:contain;pointer-events:none;">` : '<div class="h-4"></div>'}
                                 <div class="font-bold opacity-90">${sig2Name}</div>
-                            </div>
-                        </div>
-                        <div style="width:35%;"></div>
-                    </div>
-
-                    <!-- الوسط: العنوان والاسم والصيغة -->
-                    <div class="flex-1 flex flex-col items-center justify-center text-center space-y-4 py-2">
-                        ${!hideTitle
-                            ? `<h1 class="font-extrabold tracking-wide" style="font-size:${titleSize}px;color:${primary};">${titleText}</h1>`
-                            : (state.titleImg ? `<img src="${state.titleImg}" style="max-height:95px;width:auto;object-fit:contain;">` : '')
-                        }
-                        ${ornamentHTML}
-
-                        <p class="font-bold text-slate-800" style="font-size:${introSize}px;">${introText}</p>
-
-                        <!-- صندوق الاسم ورقم الهوية -->
-                        <div class="draggable-el inline-flex ${nidLayout === 'below' ? 'flex-col' : 'flex-row flex-wrap'} items-center justify-center px-6 py-2.5 rounded-2xl"
-                             data-drag="nameBox"
-                             style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};">
-                            ${rec.rawLine && showNid && nidLayout !== 'below'
-                                ? `<span class="font-extrabold" style="font-size:${nameSize}px;color:${primary};white-space:pre;">${rec.rawLine}</span>`
-                                : `<span class="font-extrabold" style="font-size:${nameSize}px;color:${primary};">${rec.name}</span>
-                                   ${showNid && rec.id ? `<span class="font-bold" style="font-size:${nidSize}px;color:${primary};">رقم الهوية: ${rec.id}</span>` : ''}`
-                            }
-                        </div>
-
-                        <div class="max-w-3xl text-slate-800 leading-relaxed whitespace-pre-line font-medium" style="font-size:${bodySize}px;">${bodyText}</div>
-                    </div>
-
-                    <!-- الأسفل: التوقيعات والباركود -->
-                    <div class="pt-2">
-                        <div class="grid grid-cols-3 items-end text-center" style="font-family:${sigFont};font-size:${sigSize}px;">
-                            <div class="space-y-1.5">
-                                <div class="font-extrabold" style="color:${primary};">${sig1Title}</div>
-                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:46px;margin:0 auto;object-fit:contain;">` : '<div class="h-4"></div>'}
-                                <div class="font-bold text-slate-800">${sig1Name}</div>
-                            </div>
-                            <div class="flex flex-col items-center justify-center">
-                                ${showQr ? `<div id="${qrId}" class="p-1 bg-white rounded-lg border border-slate-200 inline-block"></div>` : ''}
-                            </div>
-                            <div class="space-y-1.5">
-                                <div class="font-extrabold" style="color:${primary};">${sig2Title}</div>
-                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:46px;margin:0 auto;object-fit:contain;">` : '<div class="h-4"></div>'}
-                                <div class="font-bold text-slate-800">${sig2Name}</div>
                             </div>
                         </div>
 
