@@ -156,7 +156,6 @@
             <!-- Control Panel -->
             <div class="w-full xl:w-[400px] shrink-0 space-y-4 max-h-[calc(100vh-105px)] overflow-y-auto px-2 pb-6">
 
-
                 <!-- Templates -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                     <h3 class="text-sm font-extrabold mb-3 flex items-center gap-2">🎨 اختر قالب الشهادة</h3>
@@ -534,6 +533,12 @@
     </div>
 
     <script>
+        const STORAGE_KEY_ARCHIVE = 'itqan_archive_v1';
+        const STORAGE_KEY_RECIPIENTS = 'itqan_recipients_v1';
+        const STORAGE_KEY_AUTH = 'itqan_auth_v1';
+        const UPLOADED_TEMPLATES_KEY = 'itqan_templates_v1';
+        const STORAGE_KEY_CUSTOM_LOGO = 'itqan_custom_logo_v1';
+
         // Official Saudi Ministry of Education SVG Logo (Exact 3-row Open Book Dots - Transparent Vector matching attached image)
         const defaultMoeLogoSVG = `<svg viewBox="0 0 280 132" class="h-16 w-auto" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -688,6 +693,7 @@
                     btn.classList.add('text-slate-600');
                 }
             });
+            if (tab === 'design') scalePreviewToFit();
             if (tab === 'data') renderRecipientsTable();
             if (tab === 'archive') renderArchiveTable();
         }
@@ -698,6 +704,8 @@
                 if (a) state.archive = JSON.parse(a);
                 const r = localStorage.getItem(STORAGE_KEY_RECIPIENTS);
                 if (r) state.recipients = JSON.parse(r);
+                const savedLogo = localStorage.getItem(STORAGE_KEY_CUSTOM_LOGO);
+                if (savedLogo) state.customLogo = savedLogo;
             } catch (e) {}
             loadUploadedTemplates();
             document.getElementById('archive-count').textContent = state.archive.length;
@@ -784,10 +792,24 @@
         function handleLogoUpload(e) {
             const file = e.target.files[0]; if (!file) return;
             const fr = new FileReader();
-            fr.onload = () => { state.customLogo = fr.result; renderPreview(); showToast('تم تحديث الشعار'); };
+            fr.onload = () => {
+                state.customLogo = fr.result;
+                try {
+                    localStorage.setItem(STORAGE_KEY_CUSTOM_LOGO, fr.result);
+                } catch (err) {}
+                renderPreview();
+                showToast('تم رفع الشعار وحفظه تلقائياً في المنصة');
+            };
             fr.readAsDataURL(file);
         }
-        function resetLogo() { state.customLogo = null; renderPreview(); showToast('تمت استعادة شعار الوزارة المعتمد'); }
+        function resetLogo() {
+            state.customLogo = null;
+            try {
+                localStorage.removeItem(STORAGE_KEY_CUSTOM_LOGO);
+            } catch (err) {}
+            renderPreview();
+            showToast('تمت استعادة شعار الوزارة المعتمد');
+        }
         function handleTitleImgUpload(e) {
             const file = e.target.files[0]; if (!file) return;
             const fr = new FileReader();
@@ -938,7 +960,7 @@
             const logoSize = document.getElementById('logo-size')?.value || 64;
             const logoHTML = state.customLogo
                 ? `<img src="${state.customLogo}" style="height:${logoSize}px;width:auto;object-fit:contain;">`
-                : defaultMoeLogoSVG.replace('class="h-16 w-auto"', `style="height:${logoSize}px;width:auto;"`);
+                : `<img src="logo.png" alt="شعار وزارة التعليم" style="height:${logoSize}px;width:auto;object-fit:contain;" onerror="this.outerHTML = defaultMoeLogoSVG.replace('class=&quot;h-16 w-auto&quot;', 'style=&quot;height:${logoSize}px;width:auto;&quot;');">`;
 
             const titleHTML = state.titleImg && hideTitleText
                 ? `<div class="flex justify-center"><img src="${state.titleImg}" style="height:${titleImgSize}px;object-fit:contain;"></div>`
@@ -1170,6 +1192,16 @@
         }
         function closeFullPreview() {
             document.getElementById('preview-modal').classList.add('hidden');
+        }
+        function renderArchiveTable() {
+            document.getElementById('archive-tbody').innerHTML = state.archive.map((a, i) => `
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="p-2.5 font-mono text-xs font-bold text-moe-green">${a.ref}</td>
+                    <td class="p-2.5 font-bold">${a.name}</td>
+                    <td class="p-2.5 font-mono text-xs">${a.nid || '-'}</td>
+                    <td class="p-2.5 text-xs">${a.date}</td>
+                    <td class="p-2.5"><button onclick="state.archive.splice(${i},1); saveArchive(); renderArchiveTable();" class="text-red-500 font-bold text-xs">حذف</button></td>
+                </tr>`).join('');
         }
         function clearArchive() {
             state.archive = [];
