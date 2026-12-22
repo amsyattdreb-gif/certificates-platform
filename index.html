@@ -933,6 +933,8 @@
                     <!-- Header -->
                     <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}40;">
                         <div class="text-right font-bold leading-relaxed" style="color:${primary};width:35%;font-size:${hdrSize}px;">
+                            ${hf.map(x => `<div>${x.label || ''}</div>`).join('')}
+                        </div>
                         <div class="w-[30%] flex justify-center">
                             <div class="draggable-el" data-drag-key="logo" title="اضغط لتحريك الشعار" style="transform:translate(${offLogo.x}px, ${offLogo.y}px);display:inline-flex;align-items:center;justify-content:center;">${logoHTML}</div>
                         </div>
