@@ -154,7 +154,8 @@
         <!-- TAB 1: DESIGN & ISSUE -->
         <section id="section-design" class="flex flex-col xl:flex-row gap-4 items-start w-full">
             <!-- Control Panel -->
-            <div class="w-full xl:w-[400px] shrink-0 space-y-4 max-h-[calc(100vh-105px)] overflow-y-auto pr-0 pl-1">
+            <div class="w-full xl:w-[400px] shrink-0 space-y-4 max-h-[calc(100vh-105px)] overflow-y-auto px-2 pb-6">
+
 
                 <!-- Templates -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
@@ -189,7 +190,11 @@
 
                 <!-- Logo & Header Settings -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
-                    <h3 class="text-sm font-extrabold">🏛️ شعار وزارة التعليم والترويسة</h3>
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-sm font-extrabold">🏛️ شعار وزارة التعليم والترويسة</h3>
+                        <button onclick="resetLogoPosition()" class="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-bold hover:bg-slate-50">↺ إعادة موقع الشعار</button>
+                    </div>
+                    <p class="text-[10px] text-slate-500">يمكنك الضغط على الشعار في الشهادة وسحبه بالماوس لوضعه في المكان المناسب.</p>
                     <div class="flex gap-2">
                         <label class="flex-1 bg-moe-green/10 text-moe-green text-center py-2 rounded-xl text-xs font-bold cursor-pointer hover:bg-moe-green/20">
                             رفع شعار مخصص (PNG)
@@ -405,14 +410,15 @@
                         <select id="preview-select" onchange="renderPreview()" class="px-3 py-1.5 rounded-lg border text-xs font-bold bg-slate-50"></select>
                     </div>
                     <div class="flex items-center gap-2">
+                        <button onclick="openFullPreview()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition">👁️ معاينة</button>
                         <button onclick="issueCurrentCertificate()" class="bg-moe-green hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition">✅ إصدار وحفظ</button>
                         <button onclick="downloadCertPNG()" class="bg-moe-teal hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition">⬇️ صورة PNG</button>
                         <button onclick="printCurrentCert()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition">🖨️ طباعة / PDF</button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto bg-slate-200/70 rounded-2xl p-4 sm:p-6 flex justify-center border border-slate-300/60">
-                    <div id="cert-preview-container" style="transform-origin: top center;">
+                <div class="bg-slate-200/70 rounded-2xl p-3 flex items-center justify-center border border-slate-300/60 overflow-hidden" style="height: calc(100vh - 185px); min-height: 420px;">
+                    <div id="cert-preview-container" style="transform-origin: center center; display: flex; align-items: center; justify-content: center;">
                         <div id="cert-canvas" class="cert-canvas theme-royal"></div>
                     </div>
                 </div>
@@ -501,15 +507,24 @@
     <!-- Hidden Print Container -->
     <div id="print-area"></div>
 
-    <script>
-        // Storage Keys
-        const STORAGE_KEY_ARCHIVE = 'itqan_archive_v1';
-        const STORAGE_KEY_RECIPIENTS = 'itqan_recipients_v1';
-        const STORAGE_KEY_AUTH = 'itqan_auth_creds_v1';
-        const UPLOADED_TEMPLATES_KEY = 'itqan_uploaded_templates_v1';
+    <!-- Full-Screen Certificate Preview Modal -->
+    <div id="preview-modal" class="fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-[1080px] flex items-center justify-between mb-3 text-white">
+            <h3 class="text-sm sm:text-base font-extrabold">👁️ معاينة الشهادة بالحجم الكامل</h3>
+            <div class="flex items-center gap-2">
+                <button onclick="printCurrentCert()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">🖨️ طباعة / PDF</button>
+                <button onclick="downloadCertPNG()" class="bg-moe-teal hover:opacity-90 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">⬇️ تحميل PNG</button>
+                <button onclick="closeFullPreview()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">✕ إغلاق</button>
+            </div>
+        </div>
+        <div class="w-full max-w-[1080px] max-h-[82vh] overflow-auto bg-slate-800/60 p-4 rounded-2xl flex justify-center border border-slate-700">
+            <div id="preview-modal-body" style="transform-origin: top center;"></div>
+        </div>
+    </div>
 
-        // Official Saudi Ministry of Education SVG Logo (Exact 3-row Open Book Dots - Transparent Vector)
-        const defaultMoeLogoSVG = `<svg viewBox="0 0 260 116" class="h-16 w-auto" xmlns="http://www.w3.org/2000/svg">
+    <script>
+        // Official Saudi Ministry of Education SVG Logo (Exact 3-row Open Book Dots - Transparent Vector matching attached image)
+        const defaultMoeLogoSVG = `<svg viewBox="0 0 280 132" class="h-16 w-auto" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="moeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" style="stop-color:#1E8285;stop-opacity:1"/>
@@ -519,26 +534,49 @@
             </defs>
             <g fill="url(#moeGrad)">
                 <!-- Row 1 (Top arc) -->
-                <circle cx="24" cy="18" r="6.8"/><circle cx="42" cy="19" r="6.2"/><circle cx="60" cy="22" r="5.6"/>
-                <circle cx="77" cy="27" r="5.0"/><circle cx="94" cy="33" r="4.3"/><circle cx="110" cy="40" r="3.6"/>
-                <circle cx="130" cy="46" r="3.0"/>
-                <circle cx="150" cy="40" r="3.6"/><circle cx="166" cy="33" r="4.3"/><circle cx="183" cy="27" r="5.0"/>
-                <circle cx="200" cy="22" r="5.6"/><circle cx="218" cy="19" r="6.2"/><circle cx="236" cy="18" r="6.8"/>
+                <circle cx="28" cy="18" r="8.0"/>
+                <circle cx="48" cy="21" r="7.4"/>
+                <circle cx="67" cy="24" r="6.7"/>
+                <circle cx="85" cy="28" r="5.9"/>
+                <circle cx="102" cy="34" r="4.9"/>
+                <circle cx="118" cy="40" r="3.9"/>
+                <circle cx="162" cy="40" r="3.9"/>
+                <circle cx="178" cy="34" r="4.9"/>
+                <circle cx="195" cy="28" r="5.9"/>
+                <circle cx="213" cy="24" r="6.7"/>
+                <circle cx="232" cy="21" r="7.4"/>
+                <circle cx="252" cy="18" r="8.0"/>
                 <!-- Row 2 (Middle arc) -->
-                <circle cx="24" cy="36" r="6.2"/><circle cx="42" cy="37" r="5.6"/><circle cx="60" cy="40" r="5.0"/>
-                <circle cx="78" cy="45" r="4.4"/><circle cx="95" cy="51" r="3.8"/><circle cx="112" cy="57" r="3.2"/>
-                <circle cx="130" cy="62" r="2.8"/>
-                <circle cx="148" cy="57" r="3.2"/><circle cx="165" cy="51" r="3.8"/><circle cx="182" cy="45" r="4.4"/>
-                <circle cx="200" cy="40" r="5.0"/><circle cx="218" cy="37" r="5.6"/><circle cx="236" cy="36" r="6.2"/>
+                <circle cx="28" cy="37" r="7.2"/>
+                <circle cx="48" cy="39" r="6.5"/>
+                <circle cx="67" cy="42" r="5.8"/>
+                <circle cx="86" cy="46" r="5.0"/>
+                <circle cx="104" cy="51" r="4.2"/>
+                <circle cx="122" cy="57" r="3.4"/>
+                <circle cx="140" cy="49" r="3.1"/>
+                <circle cx="158" cy="57" r="3.4"/>
+                <circle cx="176" cy="51" r="4.2"/>
+                <circle cx="194" cy="46" r="5.0"/>
+                <circle cx="213" cy="42" r="5.8"/>
+                <circle cx="232" cy="39" r="6.5"/>
+                <circle cx="252" cy="37" r="7.2"/>
                 <!-- Row 3 (Bottom arc) -->
-                <circle cx="24" cy="53" r="5.2"/><circle cx="43" cy="54" r="4.7"/><circle cx="62" cy="57" r="4.2"/>
-                <circle cx="81" cy="62" r="3.6"/><circle cx="100" cy="67" r="3.1"/><circle cx="116" cy="72" r="2.6"/>
-                <circle cx="130" cy="76" r="2.3"/>
-                <circle cx="144" cy="72" r="2.6"/><circle cx="160" cy="67" r="3.1"/><circle cx="179" cy="62" r="3.6"/>
-                <circle cx="198" cy="57" r="4.2"/><circle cx="217" cy="54" r="4.7"/><circle cx="236" cy="53" r="5.2"/>
+                <circle cx="28" cy="56" r="6.0"/>
+                <circle cx="48" cy="58" r="5.4"/>
+                <circle cx="69" cy="61" r="4.8"/>
+                <circle cx="89" cy="65" r="4.1"/>
+                <circle cx="109" cy="70" r="3.4"/>
+                <circle cx="126" cy="64" r="2.9"/>
+                <circle cx="140" cy="72" r="2.7"/>
+                <circle cx="154" cy="64" r="2.9"/>
+                <circle cx="171" cy="70" r="3.4"/>
+                <circle cx="191" cy="65" r="4.1"/>
+                <circle cx="211" cy="61" r="4.8"/>
+                <circle cx="232" cy="58" r="5.4"/>
+                <circle cx="252" cy="56" r="6.0"/>
             </g>
-            <text x="130" y="96" text-anchor="middle" fill="#1E8285" font-family="Cairo, Tajawal, sans-serif" font-weight="800" font-size="22">وزارة التعليم</text>
-            <text x="130" y="112" text-anchor="middle" fill="#379D66" font-family="sans-serif" font-weight="600" font-size="11" letter-spacing="0.5">Ministry of Education</text>
+            <text x="140" y="106" text-anchor="middle" fill="url(#moeGrad)" font-family="Cairo, Tajawal, sans-serif" font-weight="800" font-size="25">وزارة التعليم</text>
+            <text x="140" y="126" text-anchor="middle" fill="url(#moeGrad)" font-family="sans-serif" font-weight="500" font-size="13.5" letter-spacing="0.4">Ministry of Education</text>
         </svg>`;
 
         const state = {
@@ -559,7 +597,8 @@
             dragOffsets: {
                 box: { x: 0, y: 0 },
                 name: { x: 0, y: 0 },
-                nid: { x: 0, y: 0 }
+                nid: { x: 0, y: 0 },
+                logo: { x: 0, y: 0 }
             },
             selectedDragKey: null,
             isLoggedIn: sessionStorage.getItem('itqan_logged_in') === '1'
@@ -568,7 +607,8 @@
         const DRAG_LABELS = {
             box: 'المستطيل كاملاً (الاسم + الهوية)',
             name: 'الاسم فقط',
-            nid: 'رقم الهوية فقط'
+            nid: 'رقم الهوية فقط',
+            logo: 'شعار وزارة التعليم'
         };
 
         function showToast(msg) {
@@ -778,13 +818,17 @@
         }
 
         function resetTextPositions() {
-            state.dragOffsets = {
-                box: { x: 0, y: 0 },
-                name: { x: 0, y: 0 },
-                nid: { x: 0, y: 0 }
-            };
+            state.dragOffsets.box = { x: 0, y: 0 };
+            state.dragOffsets.name = { x: 0, y: 0 };
+            state.dragOffsets.nid = { x: 0, y: 0 };
             renderPreview();
             showToast('تمت إعادة توسيط الاسم ورقم الهوية بنجاح');
+        }
+
+        function resetLogoPosition() {
+            state.dragOffsets.logo = { x: 0, y: 0 };
+            renderPreview();
+            showToast('تمت إعادة موقع الشعار للوسط');
         }
 
         function attachDragListeners() {
@@ -867,6 +911,7 @@
             const offBox = state.dragOffsets?.box || { x: 0, y: 0 };
             const offName = state.dragOffsets?.name || { x: 0, y: 0 };
             const offNid = state.dragOffsets?.nid || { x: 0, y: 0 };
+            const offLogo = state.dragOffsets?.logo || { x: 0, y: 0 };
 
             const bgStyle = showNameBox ? `background:${nameBoxBg};` : 'background:transparent;';
             const nameBoxStyle = `${bgStyle}border:none;border-radius:10px;padding:8px 26px;display:inline-flex;flex-direction:${nidLayout === 'row' ? 'row' : 'column'};align-items:center;justify-content:center;gap:${nidGap}px;transform:translate(${offBox.x}px, ${offBox.y}px);`;
@@ -888,9 +933,9 @@
                     <!-- Header -->
                     <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}40;">
                         <div class="text-right font-bold leading-relaxed" style="color:${primary};width:35%;font-size:${hdrSize}px;">
-                            ${hf.map(f => `<div>${f.label}</div>`).join('')}
+                        <div class="w-[30%] flex justify-center">
+                            <div class="draggable-el" data-drag-key="logo" title="اضغط لتحريك الشعار" style="transform:translate(${offLogo.x}px, ${offLogo.y}px);display:inline-flex;align-items:center;justify-content:center;">${logoHTML}</div>
                         </div>
-                        <div class="w-[30%] flex justify-center">${logoHTML}</div>
                         <div class="w-[35%]"></div>
                     </div>
 
@@ -960,10 +1005,15 @@
 
         function scalePreviewToFit() {
             const wrap = document.getElementById('cert-preview-container');
-            const parentWidth = wrap.parentElement.clientWidth - 40;
-            const scale = Math.min(1, parentWidth / 1050);
+            const parent = wrap.parentElement;
+            const parentWidth = parent.clientWidth - 24;
+            const parentHeight = parent.clientHeight - 24;
+            const scaleW = parentWidth / 1050;
+            const scaleH = parentHeight / 742;
+            const scale = Math.min(1, scaleW, scaleH);
             wrap.style.transform = `scale(${scale})`;
-            wrap.style.height = `${742 * scale}px`;
+            wrap.style.width = '1050px';
+            wrap.style.height = '742px';
         }
         window.addEventListener('resize', scalePreviewToFit);
 
@@ -1052,16 +1102,28 @@
             pa.innerHTML = `<div class="cert-print-page">${document.getElementById('cert-canvas').outerHTML}</div>`;
             window.print();
         }
-
-        function renderArchiveTable() {
-            document.getElementById('archive-tbody').innerHTML = state.archive.map(a => `
-                <tr class="border-b hover:bg-slate-50">
-                    <td class="p-2.5 font-mono font-bold text-moe-green">${a.ref}</td>
-                    <td class="p-2.5 font-bold">${a.name}</td>
-                    <td class="p-2.5 font-mono text-xs">${a.nid || '-'}</td>
-                    <td class="p-2.5 text-xs">${a.date}</td>
-                    <td class="p-2.5"><button onclick="document.getElementById('verify-input').value='${a.ref}'; switchTab('verify'); verifyCertificate();" class="text-moe-teal text-xs font-bold hover:underline">فحص</button></td>
-                </tr>`).join('');
+        function openFullPreview() {
+            const modal = document.getElementById('preview-modal');
+            const body = document.getElementById('preview-modal-body');
+            const certEl = document.getElementById('cert-canvas');
+            const clone = certEl.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.style.boxShadow = '0 25px 60px rgba(0,0,0,0.45)';
+            clone.querySelectorAll('.draggable-el').forEach(el => {
+                el.classList.remove('selected-drag', 'draggable-el');
+                el.style.cursor = 'default';
+                el.style.outline = 'none';
+            });
+            body.innerHTML = '';
+            body.appendChild(clone);
+            modal.classList.remove('hidden');
+            const maxW = Math.min(window.innerWidth - 64, 1050);
+            const scale = Math.min(1, maxW / 1050);
+            body.style.transform = `scale(${scale})`;
+            body.style.height = `${742 * scale}px`;
+        }
+        function closeFullPreview() {
+            document.getElementById('preview-modal').classList.add('hidden');
         }
         function clearArchive() {
             state.archive = [];
