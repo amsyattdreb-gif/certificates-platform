@@ -223,7 +223,6 @@
                         ↺ استعادة القيم الافتراضية للتصميم
                     </button>
                 </div>
-                </div>
 
                 <!-- 2. رفع إطار شهادة فارغ -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
@@ -1065,6 +1064,13 @@
                      style="position:absolute;bottom:52px;left:50%;transform:translate(calc(-50% + ${stampPos.x}px), ${stampPos.y}px);z-index:20;">
                     <img src="${state.customStamp}" alt="الختم الرسمي" style="width:${stampSize}px;height:auto;object-fit:contain;opacity:0.9;pointer-events:none;">
                 </div>` : '';
+
+            return `
+            <div class="cert-canvas ${orientClass}" style="font-family:${font};position:relative;overflow:hidden;${!hideDefaultFrame ? borderStyle : ''}">
+                ${state.bgFrame ? `<img src="${state.bgFrame}" alt="خلفية الشهادة" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;">` : ''}
+                <div style="position:relative;z-index:1;height:100%;padding:38px 50px 28px;display:flex;flex-direction:column;justify-content:space-between;">
+                    <!-- الترويسة والشعار -->
+                    <div class="flex items-start justify-between border-b border-slate-200/70 pb-3">
                         <div class="text-right font-bold leading-relaxed" style="color:${primary};width:35%;">
                             ${hdrLines.map(x => `<div style="font-size:${x.size}px;">${x.text || ''}</div>`).join('')}
                         </div>
