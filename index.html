@@ -202,6 +202,17 @@
                         </label>
                         <button onclick="resetLogo()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">استعادة المعتمد</button>
                     </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] font-bold"><span>حجم الشعار (تكبير / تصغير):</span><span id="logo-size-val">64</span>px</div>
+                        <input type="range" id="logo-size" min="20" max="180" value="64" oninput="document.getElementById('logo-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">اتجاه الشهادة (ورق A4 - مشاهدة وطباعة)</label>
+                        <select id="cert-orientation" onchange="changeOrientation(this.value)" class="w-full px-2 py-1.5 rounded-lg border text-xs font-bold bg-white">
+                            <option value="landscape" selected>A4 عرضي (Landscape)</option>
+                            <option value="portrait">A4 عمودي (Portrait)</option>
+                        </select>
+                    </div>
                     <div class="grid grid-cols-2 gap-1.5 text-[11px]">
                         <input type="text" id="hdr-1" value="المملكة العربية السعودية" oninput="renderPreview()" class="px-2 py-1 border rounded-lg">
                         <input type="text" id="hdr-2" value="وزارة التعليم" oninput="renderPreview()" class="px-2 py-1 border rounded-lg">
@@ -581,6 +592,7 @@
 
         const state = {
             theme: 'theme-royal',
+            orientation: 'landscape',
             customBg: null,
             hideDefaultBorder: true,
             customLogo: null,
@@ -831,6 +843,27 @@
             showToast('تمت إعادة موقع الشعار للوسط');
         }
 
+        function changeOrientation(orient) {
+            state.orientation = orient;
+            const canvas = document.getElementById('cert-canvas');
+            if (orient === 'portrait') {
+                canvas.style.width = '742px';
+                canvas.style.height = '1050px';
+            } else {
+                canvas.style.width = '1050px';
+                canvas.style.height = '742px';
+            }
+            let styleEl = document.getElementById('dynamic-page-style');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'dynamic-page-style';
+                document.head.appendChild(styleEl);
+            }
+            styleEl.textContent = `@media print { @page { size: A4 ${orient}; margin: 0; } }`;
+            renderPreview();
+            showToast(orient === 'portrait' ? 'تم التحويل إلى A4 عمودي' : 'تم التحويل إلى A4 عرضي');
+        }
+
         function attachDragListeners() {
             const canvas = document.getElementById('cert-canvas');
             canvas.querySelectorAll('.draggable-el').forEach(el => {
@@ -902,7 +935,10 @@
                 { label: document.getElementById('hdr-3').value },
                 { label: document.getElementById('hdr-4').value }
             ];
-            const logoHTML = state.customLogo ? `<img src="${state.customLogo}" class="h-16 w-auto object-contain">` : defaultMoeLogoSVG;
+            const logoSize = document.getElementById('logo-size')?.value || 64;
+            const logoHTML = state.customLogo
+                ? `<img src="${state.customLogo}" style="height:${logoSize}px;width:auto;object-fit:contain;">`
+                : defaultMoeLogoSVG.replace('class="h-16 w-auto"', `style="height:${logoSize}px;width:auto;"`);
 
             const titleHTML = state.titleImg && hideTitleText
                 ? `<div class="flex justify-center"><img src="${state.titleImg}" style="height:${titleImgSize}px;object-fit:contain;"></div>`
@@ -1008,14 +1044,17 @@
         function scalePreviewToFit() {
             const wrap = document.getElementById('cert-preview-container');
             const parent = wrap.parentElement;
+            const isPortrait = state.orientation === 'portrait';
+            const certW = isPortrait ? 742 : 1050;
+            const certH = isPortrait ? 1050 : 742;
             const parentWidth = parent.clientWidth - 24;
             const parentHeight = parent.clientHeight - 24;
-            const scaleW = parentWidth / 1050;
-            const scaleH = parentHeight / 742;
+            const scaleW = parentWidth / certW;
+            const scaleH = parentHeight / certH;
             const scale = Math.min(1, scaleW, scaleH);
             wrap.style.transform = `scale(${scale})`;
-            wrap.style.width = '1050px';
-            wrap.style.height = '742px';
+            wrap.style.width = `${certW}px`;
+            wrap.style.height = `${certH}px`;
         }
         window.addEventListener('resize', scalePreviewToFit);
 
@@ -1108,6 +1147,9 @@
             const modal = document.getElementById('preview-modal');
             const body = document.getElementById('preview-modal-body');
             const certEl = document.getElementById('cert-canvas');
+            const isPortrait = state.orientation === 'portrait';
+            const certW = isPortrait ? 742 : 1050;
+            const certH = isPortrait ? 1050 : 742;
             const clone = certEl.cloneNode(true);
             clone.removeAttribute('id');
             clone.style.boxShadow = '0 25px 60px rgba(0,0,0,0.45)';
@@ -1119,10 +1161,12 @@
             body.innerHTML = '';
             body.appendChild(clone);
             modal.classList.remove('hidden');
-            const maxW = Math.min(window.innerWidth - 64, 1050);
-            const scale = Math.min(1, maxW / 1050);
+            const maxW = Math.min(window.innerWidth - 64, certW);
+            const maxH = Math.min(window.innerHeight * 0.78, certH);
+            const scale = Math.min(1, maxW / certW, maxH / certH);
             body.style.transform = `scale(${scale})`;
-            body.style.height = `${742 * scale}px`;
+            body.style.width = `${certW}px`;
+            body.style.height = `${certH * scale}px`;
         }
         function closeFullPreview() {
             document.getElementById('preview-modal').classList.add('hidden');
