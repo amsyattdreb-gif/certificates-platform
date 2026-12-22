@@ -216,7 +216,13 @@
                         <button onclick="setTemplate('modern')" id="tpl-modern" class="tpl-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600">عصري هندسي</button>
                         <button onclick="setTemplate('gold')" id="tpl-gold" class="tpl-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600">ذهبي فاخر</button>
                         <button onclick="setTemplate('edu')" id="tpl-edu" class="tpl-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600">تعليمي مبتكر</button>
+                        <button onclick="setTemplate('waves')" id="tpl-waves" class="tpl-btn col-span-2 py-1.5 rounded-lg border border-slate-200 bg-white text-moe-teal">موجات تركوازية وذهبية (جديد)</button>
+                        <button onclick="applyAttendanceModel()" id="tpl-attendance_card" class="tpl-btn col-span-2 py-2 rounded-lg border-2 border-moe-teal bg-teal-50 text-moe-teal hover:bg-teal-100 transition">✨ نموذج شهادة حضور (مطابق للصورة)</button>
                     </div>
+                    <button onclick="resetDesignDefaults()" class="w-full py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition">
+                        ↺ استعادة القيم الافتراضية للتصميم
+                    </button>
+                </div>
                 </div>
 
                 <!-- 2. رفع إطار شهادة فارغ -->
@@ -295,11 +301,47 @@
                 <!-- 4. نصوص ومحتوى الشهادة -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                     <h2 class="text-xs font-extrabold text-slate-800">📝 نصوص ومحتوى الشهادة</h2>
+
+                    <!-- مكتبة الصيغ الجاهزة وتبديل الجنس -->
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+                        <select id="cert-preset" onchange="applyCertPreset()" class="px-2 py-1 rounded-lg border bg-white text-moe-green">
+                            <option value="">✨ صيغة جاهزة...</option>
+                            <option value="thanks">شهادة شكر وتقدير</option>
+                            <option value="attendance">شهادة حضور دورة</option>
+                            <option value="participation">شهادة مشاركة</option>
+                            <option value="excellence">شهادة تفوق وتميز</option>
+                            <option value="congrats">تهنئة</option>
+                        </select>
+                        <select id="recipient-gender" onchange="applyCertPreset()" class="px-2 py-1 rounded-lg border bg-white text-slate-700">
+                            <option value="m_teacher">المعلم (مذكر)</option>
+                            <option value="f_teacher">المعلمة (مؤنث)</option>
+                            <option value="m_student">الطالب (مذكر)</option>
+                            <option value="f_student">الطالبة (مؤنث)</option>
+                        </select>
+                    </div>
+
+                    <!-- حقول البرنامج التدريبي (اختيارية) -->
+                    <div class="bg-white border border-slate-200 rounded-lg p-2 space-y-1.5 text-[10px]">
+                        <div class="font-bold text-slate-600">📋 بيانات البرنامج التدريبي (اختياري):</div>
+                        <input type="text" id="prog-name" placeholder="اسم البرنامج / الورشة" class="w-full px-2 py-1 border rounded bg-slate-50">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" id="prog-hours" placeholder="عدد الساعات (مثال: 4)" class="px-2 py-1 border rounded bg-slate-50">
+                            <input type="text" id="prog-date" placeholder="التاريخ (مثال: 1447/06/15)" class="px-2 py-1 border rounded bg-slate-50">
+                        </div>
+                        <button onclick="applyCertPreset()" class="w-full py-1 rounded bg-emerald-50 border border-emerald-200 text-moe-green font-bold hover:bg-emerald-100 transition">🔄 تحديث الصيغة ببيانات البرنامج</button>
+                    </div>
+
                     <input type="text" id="cert-title" value="شهادة شكر وتقدير" oninput="renderPreview()" placeholder="عنوان الشهادة" class="w-full px-2.5 py-1.5 border rounded-lg text-xs font-bold bg-white">
-                    <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="hide-title-text" onchange="renderPreview()" class="accent-moe-green">
-                        إخفاء نص العنوان (لرفع صورة مخطوطة بديلة)
-                    </label>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-700">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="hide-title-text" onchange="renderPreview()" class="accent-moe-green">
+                            إخفاء نص العنوان (مخطوطة)
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer text-amber-700">
+                            <input type="checkbox" id="show-ornament" onchange="renderPreview()" checked class="accent-moe-gold">
+                            إظهار فاصل زخرفي ذهبي
+                        </label>
+                    </div>
                     <input type="file" id="title-img-input" accept="image/*" onchange="handleTitleImgUpload(event)" class="block w-full text-[10px] text-slate-500 file:ml-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-200 file:font-bold cursor-pointer">
 
                     <input type="text" id="cert-intro" value="تُشهد إدارة ثانوية ابن منظور بجدة بأن المعلم" oninput="renderPreview()" placeholder="السطر الافتتاحي" class="w-full px-2.5 py-1.5 border rounded-lg text-xs bg-white">
@@ -406,6 +448,25 @@
                         <input type="text" id="sig2-title" value="مدير المدرسة" oninput="renderPreview()" class="px-2 py-1 border rounded-lg bg-white font-bold">
                         <input type="text" id="sig2-name" value="أ. ابراهيم محمد السحاري" oninput="renderPreview()" class="px-2 py-1 border rounded-lg bg-white">
                     </div>
+
+                    <!-- رفع صورة التوقيع الرقمي لكل مسؤول -->
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <div class="space-y-1">
+                            <label class="block text-center py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-moe-green text-[10px] font-bold cursor-pointer hover:bg-emerald-100 transition">
+                                توقيع المنفذ (PNG)
+                                <input type="file" accept="image/*" onchange="handleSigImgUpload(event, 1)" class="hidden">
+                            </label>
+                            <button onclick="clearSigImg(1)" class="w-full text-[9px] font-bold text-red-600 hover:underline">إزالة</button>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-center py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-moe-green text-[10px] font-bold cursor-pointer hover:bg-emerald-100 transition">
+                                توقيع المدير (PNG)
+                                <input type="file" accept="image/*" onchange="handleSigImgUpload(event, 2)" class="hidden">
+                            </label>
+                            <button onclick="clearSigImg(2)" class="w-full text-[9px] font-bold text-red-600 hover:underline">إزالة</button>
+                        </div>
+                    </div>
+
                     <select id="sig-font" onchange="renderPreview()" class="w-full px-2 py-1 rounded-lg border text-[11px] bg-white font-bold">
                         <option value="'Amiri', serif">خط أميري</option>
                         <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex عربي</option>
@@ -416,47 +477,23 @@
                         <option value="'Aref Ruqaa', serif">عارف رقعة</option>
                         <option value="'Noto Naskh Arabic', serif">نوتو نسخ</option>
                     </select>
-                </div>
 
-                <!-- 8. التاريخ والباركود -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 mb-4">
-                    <h2 class="text-xs font-extrabold text-slate-800">📅 التاريخ ورمز التحقق (QR)</h2>
-                    <div class="flex gap-1.5">
-                        <select id="date-type" onchange="renderPreview()" class="px-2 py-1 rounded-lg border text-[11px] bg-white font-bold">
-                            <option value="hijri">هجري (تلقائي)</option>
-                            <option value="greg">ميلادي (تلقائي)</option>
-                        </select>
-                        <input type="text" id="custom-date" oninput="renderPreview()" placeholder="تعديل التاريخ يدوياً..." class="flex-1 px-2 py-1 border rounded-lg text-[11px] bg-white">
-                    </div>
-                    <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="show-qr" onchange="renderPreview()" checked class="accent-moe-green">
-                        إظهار الباركود / رمز التحقق (QR Code)
-                    </label>
-                </div>
-
-            </aside>
-
-            <!-- المنطقة اليسرى: شريط الإجراءات + المعاينة الحية -->
-            <section class="flex-1 flex flex-col bg-slate-100 overflow-hidden">
-                <!-- شريط أدوات المعاينة -->
-                <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-extrabold text-slate-700">معاينة المستفيد:</span>
-                        <select id="recipient-select" onchange="renderPreview()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white min-w-[180px]"></select>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openFullPreview()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm">
-                            👁️ معاينة كاملة
-                        </button>
-                        <button onclick="issueAndSave()" class="px-3 py-1.5 rounded-lg bg-moe-green hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm">
-                            ✅ إصدار وحفظ
-                        </button>
-                        <button onclick="downloadPNG()" class="px-3 py-1.5 rounded-lg bg-moe-teal hover:bg-teal-800 text-white text-xs font-bold transition shadow-sm">
-                            ⬇️ صورة PNG
-                        </button>
-                        <button onclick="printCert()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-sm">
-                            🖨️ طباعة / PDF
-                        </button>
+                    <!-- الختم الرسمي -->
+                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span class="text-slate-700">🟢 الختم الرسمي (PNG شفاف)</span>
+                            <button onclick="clearStamp()" class="text-[10px] text-red-600 hover:underline">إزالة</button>
+                        </div>
+                        <label class="block text-center py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer hover:bg-slate-100 transition">
+                            رفع صورة الختم الرسمي
+                            <input type="file" accept="image/*" onchange="handleStampUpload(event)" class="hidden">
+                        </label>
+                        <div class="flex justify-between text-[10px] font-bold">
+                            <span>حجم الختم:</span>
+                            <span><span id="stamp-size-val">95</span>px</span>
+                        </div>
+                        <input type="range" id="stamp-size" min="40" max="200" value="95" oninput="document.getElementById('stamp-size-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        <button onclick="resetElementPos('stamp')" class="w-full py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100">↺ إعادة موقع الختم للمنتصف</button>
                     </div>
                 </div>
 
@@ -469,36 +506,19 @@
 
         <!-- 2. تبويب استيراد البيانات -->
         <section id="tab-import" class="hidden max-w-4xl mx-auto p-6 space-y-5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-                <h2 class="text-lg font-extrabold text-slate-800">📥 استيراد بيانات المستفيدين (Excel أو CSV)</h2>
+            <!-- مربع لصق قائمة الأسماء دفعة واحدة -->
+            <div class="bg-white rounded-2xl border border-emerald-200 p-6 shadow-sm space-y-3">
+                <h2 class="text-lg font-extrabold text-moe-green">📋 لصق قائمة الأسماء دفعة واحدة</h2>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    ارفع ملف Excel يحتوي على عمود <b>الاسم</b> (أو <b>name</b>) وعمود <b>رقم الهوية</b> (أو <b>id</b>)، وستظهر جميع الأسماء فوراً في قائمة «معاينة المستفيد».
+                    ضع كل اسم في سطر مستقل (مع إمكانية كتابة رقم الهوية بجانبه مثل: <b>محمد علي بارميم رقم الهوية: 1025409929</b>)، ثم اضغط «اعتماد الأسماء».
                 </p>
-                <div class="flex flex-wrap items-center gap-3">
-                    <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="text-xs file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-moe-green file:text-white file:font-bold cursor-pointer">
-                    <button onclick="resetDemoRecipients()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">استعادة الأسماء الافتراضية</button>
+                <textarea id="bulk-names-textarea" rows="5" placeholder="محمد علي أحمد بارميم   رقم الهوية: 1025409929&#10;لؤي محمد الشهري   رقم الهوية: 1085743951" class="w-full p-3 border border-slate-300 rounded-xl text-xs bg-slate-50 leading-relaxed focus:outline-none focus:border-moe-green" style="white-space: pre; overflow-x: auto;"></textarea>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="importBulkTextNames()" class="px-5 py-2 rounded-xl bg-moe-green text-white text-xs font-bold hover:bg-emerald-800 transition">✅ اعتماد الأسماء</button>
+                    <button onclick="document.getElementById('bulk-names-textarea').value=''" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">مسح المربع</button>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <h3 class="text-sm font-extrabold text-slate-800 mb-3">القائمة الحالية (<span id="recipients-count">0</span> مستفيد)</h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-right border-collapse">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-700">
-                                <th class="p-2.5 border">#</th>
-                                <th class="p-2.5 border">الاسم الكامل</th>
-                                <th class="p-2.5 border">رقم الهوية</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recipients-table-body"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. تبويب الأرشيف -->
-        <section id="tab-archive" class="hidden max-w-5xl mx-auto p-6 space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-extrabold text-slate-800">🗄️ أرشيف الشهادات الصادرة</h2>
@@ -553,6 +573,9 @@
     <script>
         // --- الثوابت والمتغيرات العامة ---
         const STORAGE_KEY_LOGO = 'itqan_custom_logo_v1';
+        const STORAGE_KEY_STAMP = 'itqan_custom_stamp_v1';
+        const STORAGE_KEY_SIG1 = 'itqan_sig1_img_v1';
+        const STORAGE_KEY_SIG2 = 'itqan_sig2_img_v1';
         const STORAGE_KEY_ARCHIVE = 'itqan_archive_v1';
 
         const DEFAULT_MOE_SVG = `<svg viewBox="0 0 260 120" xmlns="http://www.w3.org/2000/svg" style="height:100%;width:auto;">
@@ -587,13 +610,17 @@
             template: 'royal',
             orientation: 'landscape',
             customLogo: localStorage.getItem(STORAGE_KEY_LOGO) || null,
+            customStamp: localStorage.getItem(STORAGE_KEY_STAMP) || null,
+            sig1Img: localStorage.getItem(STORAGE_KEY_SIG1) || null,
+            sig2Img: localStorage.getItem(STORAGE_KEY_SIG2) || null,
             bgFrame: null,
             titleImg: null,
             recipients: [...DEFAULT_RECIPIENTS],
             archive: JSON.parse(localStorage.getItem(STORAGE_KEY_ARCHIVE) || '[]'),
             positions: {
                 logo: { x: 0, y: 0 },
-                nameBox: { x: 0, y: 0 }
+                nameBox: { x: 0, y: 0 },
+                stamp: { x: 0, y: 0 }
             }
         };
 
@@ -650,28 +677,72 @@
             showToast('تمت استعادة الأسماء الافتراضية.');
         }
 
-        function handleExcelImport(e) {
+        function importBulkTextNames() {
+            const raw = document.getElementById('bulk-names-textarea').value;
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length === 0) return showToast('يرجى كتابة أو لصق اسم واحد على الأقل.');
+            const parsed = lines.map(line => {
+                // نحافظ على المسافة الأصلية بين الاسم ورقم الهوية كما كُتبت أو لُصقت
+                const match = line.match(/^(.*?)(\s+(?:رقم الهوية|الهوية|ID)\s*[:\-]?\s*(\d{5,15})|\s+(\d{8,15}))\s*$/i);
+                if (match) {
+                    const namePart = match[1].replace(/\s+$/, '');
+                    const idPart = (match[3] || match[4] || '').trim();
+                    // نحتفظ بنفس الفراغ الفاصل بين الاسم وبداية رقم الهوية
+                    const fullLine = match[1] + match[2];
+                    return { name: namePart, id: idPart, rawLine: fullLine };
+                }
+                return { name: line.trim(), id: '', rawLine: line };
+            }).filter(r => r.name);
+            state.recipients = parsed;
+            populateRecipients();
+            renderPreview();
+            showToast(`تم اعتماد ${parsed.length} مستفيد بنجاح مع الحفاظ على المسافات.`);
+        }
+
+        function handleSigImgUpload(e, num) {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (evt) => {
-                try {
-                    const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-                    const imported = rows.map(row => ({
-                        name: String(row['الاسم'] || row['name'] || row['Name'] || '').trim(),
-                        id: String(row['رقم الهوية'] || row['الهوية'] || row['id'] || row['ID'] || '').trim()
-                    })).filter(r => r.name);
-                    if (imported.length === 0) return showToast('لم يتم العثور على أسماء في الملف.');
-                    state.recipients = imported;
-                    populateRecipients();
-                    renderPreview();
-                    showToast(`تم استيراد ${imported.length} مستفيد بنجاح.`);
-                } catch (err) {
-                    showToast('تعذر قراءة الملف. تأكد أنه Excel أو CSV صحيح.');
-                }
+                const key = num === 1 ? STORAGE_KEY_SIG1 : STORAGE_KEY_SIG2;
+                if (num === 1) state.sig1Img = evt.target.result;
+                else state.sig2Img = evt.target.result;
+                try { localStorage.setItem(key, evt.target.result); } catch (_) {}
+                renderPreview();
+                showToast('تم حفظ صورة التوقيع تلقائياً.');
             };
-            reader.readAsArrayBuffer(file);
+            reader.readAsDataURL(file);
+        }
+
+        function clearSigImg(num) {
+            if (num === 1) {
+                state.sig1Img = null;
+                localStorage.removeItem(STORAGE_KEY_SIG1);
+            } else {
+                state.sig2Img = null;
+                localStorage.removeItem(STORAGE_KEY_SIG2);
+            }
+            renderPreview();
+            showToast('تمت إزالة صورة التوقيع.');
+        }
+
+        function resetDesignDefaults() {
+            state.template = 'royal';
+            state.positions = { logo: { x: 0, y: 0 }, nameBox: { x: 0, y: 0 }, stamp: { x: 0, y: 0 } };
+            document.getElementById('primary-color').value = '#006C35';
+            document.getElementById('secondary-color').value = '#C5A059';
+            document.getElementById('logo-size').value = 68;
+            document.getElementById('logo-size-val').textContent = '68';
+            document.getElementById('title-font-size').value = 40;
+            document.getElementById('title-fsize-val').textContent = '40';
+            document.getElementById('name-font-size').value = 24;
+            document.getElementById('name-fsize-val').textContent = '24';
+            document.getElementById('intro-font-size').value = 20;
+            document.getElementById('intro-fsize-val').textContent = '20';
+            document.getElementById('body-font-size').value = 21;
+            document.getElementById('body-fsize-val').textContent = '21';
+            setTemplate('royal');
+            showToast('تمت استعادة القيم الافتراضية للتصميم.');
         }
 
         // --- إدارة الشعار والصور ---
@@ -724,15 +795,66 @@
             reader.readAsDataURL(file);
         }
 
-        // --- التحكم في حجم الترويسة ---
-        function syncHeaderFontSize(val) {
-            document.getElementById('hdr-top-fsize-val').textContent = val;
-            [1, 2, 3, 4].forEach(i => {
-                const s = document.getElementById(`hdr-${i}-size`);
-                const v = document.getElementById(`hdr-${i}-size-val`);
-                if (s) s.value = val;
-                if (v) v.textContent = val;
-            });
+        // --- إدارة الختم الرسمي ---
+        function handleStampUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                state.customStamp = evt.target.result;
+                try { localStorage.setItem(STORAGE_KEY_STAMP, state.customStamp); } catch (_) {}
+                renderPreview();
+                showToast('تم رفع الختم الرسمي وحفظه تلقائياً.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearStamp() {
+            state.customStamp = null;
+            localStorage.removeItem(STORAGE_KEY_STAMP);
+            renderPreview();
+            showToast('تمت إزالة الختم الرسمي.');
+        }
+
+        // --- مكتبة الصيغ الجاهزة وتبديل جنس المستفيد ---
+        function applyCertPreset() {
+            const preset = document.getElementById('cert-preset').value || 'thanks';
+            const gender = document.getElementById('recipient-gender').value;
+            const progName = document.getElementById('prog-name').value.trim() || 'توظيف الذكاء الاصطناعي في التعليم';
+            const progHours = document.getElementById('prog-hours').value.trim() || '4';
+            const progDate = document.getElementById('prog-date').value.trim() || '1447/06/15';
+
+            const roleMap = {
+                m_teacher: { label: 'المعلم', isFem: false },
+                f_teacher: { label: 'المعلمة', isFem: true },
+                m_student: { label: 'الطالب', isFem: false },
+                f_student: { label: 'الطالبة', isFem: true }
+            };
+            const r = roleMap[gender] || roleMap.m_teacher;
+            const f = r.isFem;
+
+            const titleEl = document.getElementById('cert-title');
+            const introEl = document.getElementById('cert-intro');
+            const bodyEl = document.getElementById('cert-body');
+
+            introEl.value = `تُشهد إدارة ثانوية ابن منظور بجدة بأن ${r.label}`;
+
+            if (preset === 'thanks') {
+                titleEl.value = 'شهادة شكر وتقدير';
+                bodyEl.value = `قد ${f ? 'قدّمت' : 'قدّم'} جهوداً متميزة وملموسة في "${progName}"\nوذلك بتاريخ ${progDate} هـ، متمنين ${f ? 'لها' : 'له'} دوام التوفيق والسداد.`;
+            } else if (preset === 'attendance') {
+                titleEl.value = 'شهادة حضور دورة تدريبية';
+                bodyEl.value = `قد ${f ? 'أتمّت' : 'أتمّ'} حضور برنامج "${progName}"\nوالذي أقيم بتاريخ ${progDate} هـ بواقع ${progHours} ساعات تدريبية، متمنين ${f ? 'لها' : 'له'} دوام التوفيق.`;
+            } else if (preset === 'participation') {
+                titleEl.value = 'شهادة مشاركة';
+                bodyEl.value = `قد ${f ? 'شاركت' : 'شارك'} بفاعلية في "${progName}"\nوالذي أقيم بتاريخ ${progDate} هـ، شاكرين ${f ? 'لها' : 'له'} هذا العطاء المتميز.`;
+            } else if (preset === 'excellence') {
+                titleEl.value = 'شهادة تفوق وتميز';
+                bodyEl.value = `قد ${f ? 'حقّقت' : 'حقّق'} تميزاً وتفوقاً ملحوظاً في "${progName}"\nوذلك بتاريخ ${progDate} هـ، متمنين ${f ? 'لها' : 'له'} مزيداً من النجاح والتألق.`;
+            } else if (preset === 'congrats') {
+                titleEl.value = 'شهادة تهنئة وتقدير';
+                bodyEl.value = `يسر إدارة المدرسة أن تهنئ ${f ? 'الفاضلة' : 'الفاضل'} بمناسبة التميز في "${progName}"\nبتاريخ ${progDate} هـ، سائلين الله ${f ? 'لها' : 'له'} دوام الرفعة والتوفيق.`;
+            }
             renderPreview();
         }
 
@@ -755,8 +877,40 @@
             document.querySelectorAll('.tpl-btn').forEach(btn => {
                 btn.className = 'tpl-btn py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600';
             });
-            document.getElementById(`tpl-${tpl}`).className = 'tpl-btn py-1.5 rounded-lg border-2 border-moe-green bg-white text-moe-green';
+            const activeBtn = document.getElementById(`tpl-${tpl}`);
+            if (activeBtn) {
+                activeBtn.className = 'tpl-btn py-1.5 rounded-lg border-2 border-moe-green bg-white text-moe-green';
+            }
             renderPreview();
+        }
+
+        function applyAttendanceModel() {
+            state.template = 'attendance_card';
+            document.getElementById('primary-color').value = '#1E8285';
+            document.getElementById('secondary-color').value = '#C2A65A';
+            document.getElementById('name-bg-color').value = '#C2A65A';
+            document.getElementById('show-name-bg').checked = true;
+            document.getElementById('show-ornament').checked = false;
+            document.getElementById('cert-title').value = 'شهادة حضور';
+            document.getElementById('cert-intro').value = 'تشهد إدارة [مدرسة ابن منظور الثانوية] بأن المعلم:';
+            document.getElementById('cert-body').value = 'قد حضر ورشة عمل بعنوان\n[ تنمية مهارات التفكير العليا ]\nوذلك يوم [الاثنين] بتاريخ 5 - 7 - 1448هـ الموافق 14 - 12 - 2026م\nولمدة (2) ساعتين تدريبية، نسأل الله له التوفيق والسداد';
+            document.getElementById('sig1-title').value = 'منفذ الدورة';
+            document.getElementById('sig1-name').value = 'أ/ سهيل أبو زهير';
+            document.getElementById('sig2-title').value = 'مدير المدرسة';
+            document.getElementById('sig2-name').value = 'إبراهيم محمد السحاري';
+            document.getElementById('title-font-size').value = 40;
+            document.getElementById('title-fsize-val').textContent = '40';
+            document.getElementById('intro-font-size').value = 18;
+            document.getElementById('intro-fsize-val').textContent = '18';
+            document.getElementById('name-font-size').value = 22;
+            document.getElementById('name-fsize-val').textContent = '22';
+            document.getElementById('body-font-size').value = 18;
+            document.getElementById('body-fsize-val').textContent = '18';
+            document.getElementById('sig-font-size').value = 16;
+            document.getElementById('sig-fsize-val').textContent = '16';
+            document.getElementById('cert-font').value = "'Tajawal', sans-serif";
+            setTemplate('attendance_card');
+            showToast('تم تفعيل نموذج شهادة حضور المطابق للصورة بنجاح.');
         }
 
         function resetElementPos(key) {
@@ -825,26 +979,92 @@
             if (state.template === 'modern') borderStyle = `border: 10px solid ${primary}; border-top-width: 24px;`;
             if (state.template === 'gold') borderStyle = `border: 14px double ${secondary}; outline: 2px solid ${primary}; outline-offset: -20px;`;
             if (state.template === 'edu') borderStyle = `border: 10px solid #1E8285; outline: 4px dashed ${secondary}; outline-offset: -16px;`;
-
+            if (state.template === 'waves') borderStyle = `border: 12px solid #1E8285; border-top-right-radius: 0; outline: 4px solid ${secondary}; outline-offset: -18px; box-shadow: inset 0 0 0 10px rgba(30,130,133,0.06);`;
             const orientClass = state.orientation === 'portrait' ? 'cert-portrait' : 'cert-landscape';
             const logoPos = state.positions.logo;
             const namePos = state.positions.nameBox;
+            const stampPos = state.positions.stamp;
+            const stampSize = document.getElementById('stamp-size').value;
+            const showOrnament = document.getElementById('show-ornament').checked;
 
             const logoInner = state.customLogo
-                ? `<img src="${state.customLogo}" alt="الشعار" style="height:${logoSize}px;width:auto;object-fit:contain;">`
-                : `<img src="logo.png" alt="وزارة التعليم" style="height:${logoSize}px;width:auto;object-fit:contain;" onerror="this.outerHTML=\`${DEFAULT_MOE_SVG.replace(/"/g, '&quot;')}\`.replace('height:100%','height:${logoSize}px')">`;
+                ? `<img src="${state.customLogo}" alt="شعار الوزارة" style="height:100%;width:auto;object-fit:contain;pointer-events:none;">`
+                : `<img src="logo.png" alt="شعار الوزارة" style="height:100%;width:auto;object-fit:contain;pointer-events:none;" onerror="this.outerHTML = DEFAULT_MOE_SVG;">`;
 
-            const bgLayer = state.bgFrame
-                ? `<img src="${state.bgFrame}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">`
-                : '';
+            if (state.template === 'attendance_card') {
+                return `
+                <div class="cert-canvas ${orientClass}" style="font-family:${font};background:#e5e7eb;position:relative;overflow:hidden;">
+                    <!-- الخلفية الهندسية التركوازية والذهبية المطابقة للصورة -->
+                    <div style="position:absolute;inset:0;pointer-events:none;">
+                        <!-- أعلى اليمين -->
+                        <div style="position:absolute;top:0;right:0;width:44%;height:38%;background:linear-gradient(225deg, #1E8285 0%, #249496 65%, transparent 65.5%);"></div>
+                        <div style="position:absolute;top:0;right:0;width:47%;height:41%;background:linear-gradient(225deg, transparent 58%, #C2A65A 58.5%, #C2A65A 61.5%, transparent 62%);"></div>
+                        <!-- أسفل اليسار -->
+                        <div style="position:absolute;bottom:0;left:0;width:40%;height:36%;background:linear-gradient(45deg, #1E8285 0%, #249496 65%, transparent 65.5%);"></div>
+                        <div style="position:absolute;bottom:0;left:0;width:43%;height:39%;background:linear-gradient(45deg, transparent 58%, #C2A65A 58.5%, #C2A65A 61.5%, transparent 62%);"></div>
+                    </div>
 
-            return `
-            <div class="cert-canvas ${orientClass}" style="font-family:${font};${hideDefaultFrame ? '' : borderStyle}">
-                ${bgLayer}
-                <div class="relative z-10 w-full h-full flex flex-col justify-between px-12 py-8">
+                    <!-- الإطار الأبيض الخارجي -->
+                    <div style="position:absolute;inset:22px;border:10px solid #ffffff;background:transparent;pointer-events:none;"></div>
 
-                    <!-- الترويسة والشعار -->
-                    <div class="flex justify-between items-center border-b pb-3" style="border-color:${secondary}50;">
+                    <!-- البطاقة الداخلية البيضاء -->
+                    <div style="position:relative;z-index:2;margin:48px;height:calc(100% - 96px);background:#ffffff;box-shadow:0 12px 35px rgba(0,0,0,0.12);padding:34px 48px;display:flex;flex-direction:column;justify-content:space-between;">
+                        <!-- أعلى البطاقة: الشعار في اليمين -->
+                        <div class="flex justify-start items-start">
+                            <div class="draggable-el" data-drag="logo" style="transform:translate(${logoPos.x}px, ${logoPos.y}px);height:${logoSize}px;display:flex;align-items:center;">
+                                ${logoInner}
+                            </div>
+                        </div>
+
+                        <!-- المنتصف: العنوان، الافتتاحية، الشريط الذهبي، نص الدورة -->
+                        <div class="flex-1 flex flex-col items-center justify-center text-center space-y-4 -mt-4">
+                            <h1 class="font-extrabold tracking-wide" style="font-size:${titleSize}px;color:${primary};">${titleText}</h1>
+                            <p class="font-bold text-slate-700" style="font-size:${introSize}px;">${introText}</p>
+
+                            <!-- شريط الاسم ورقم الهوية الذهبي -->
+                            <div class="draggable-el w-full max-w-[700px] inline-flex ${nidLayout === 'below' ? 'flex-col' : 'flex-row'} items-center justify-center px-8 py-2.5 rounded-xl shadow-sm"
+                                 data-drag="nameBox"
+                                 style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};color:#ffffff;">
+                                ${rec.rawLine && showNid && nidLayout !== 'below'
+                                    ? `<span class="font-extrabold" style="font-size:${nameSize}px;white-space:pre;">${rec.rawLine}</span>`
+                                    : `<span class="font-extrabold" style="font-size:${nameSize}px;">${rec.name}</span>
+                                       ${showNid && rec.id ? `<span class="font-bold" style="font-size:${nidSize}px;">رقم الهوية: ${rec.id}</span>` : ''}`
+                                }
+                            </div>
+
+                            <div class="max-w-3xl text-slate-800 leading-relaxed whitespace-pre-line font-semibold" style="font-size:${bodySize}px;">${bodyText}</div>
+                        </div>
+
+                        <!-- الأسفل: التوقيعات -->
+                        <div class="grid grid-cols-2 items-end text-center pt-4 max-w-2xl mx-auto w-full" style="font-family:${sigFont};font-size:${sigSize}px;">
+                            <div class="space-y-1.5">
+                                <div class="font-extrabold text-slate-800">${sig1Title}</div>
+                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:42px;margin:0 auto;object-fit:contain;">` : ''}
+                                <div class="font-bold text-slate-700">${sig1Name}</div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="font-extrabold text-slate-800">${sig2Title}</div>
+                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:42px;margin:0 auto;object-fit:contain;">` : ''}
+                                <div class="font-bold text-slate-700">${sig2Name}</div>
+                            </div>
+                        </div>
+                        ${stampHTML}
+                    </div>
+                </div>`;
+            }
+
+            const ornamentHTML = showOrnament ? `
+                <div class="flex items-center justify-center gap-2 opacity-80 -mt-1">
+                    <span class="h-[1.5px] w-16 rounded-full" style="background:linear-gradient(to left, ${secondary}, transparent);"></span>
+                    <span style="color:${secondary};font-size:13px;line-height:1;">❖</span>
+                    <span class="h-[1.5px] w-16 rounded-full" style="background:linear-gradient(to right, ${secondary}, transparent);"></span>
+                </div>` : '';
+
+            const stampHTML = state.customStamp ? `
+                <div class="draggable-el" data-drag="stamp"
+                     style="position:absolute;bottom:52px;left:50%;transform:translate(calc(-50% + ${stampPos.x}px), ${stampPos.y}px);z-index:20;">
+                    <img src="${state.customStamp}" alt="الختم الرسمي" style="width:${stampSize}px;height:auto;object-fit:contain;opacity:0.9;pointer-events:none;">
+                </div>` : '';
                         <div class="text-right font-bold leading-relaxed" style="color:${primary};width:35%;">
                             ${hdrLines.map(x => `<div style="font-size:${x.size}px;">${x.text || ''}</div>`).join('')}
                         </div>
@@ -862,6 +1082,7 @@
                             ? `<h1 class="font-extrabold tracking-wide" style="font-size:${titleSize}px;color:${primary};">${titleText}</h1>`
                             : (state.titleImg ? `<img src="${state.titleImg}" style="max-height:95px;width:auto;object-fit:contain;">` : '')
                         }
+                        ${ornamentHTML}
 
                         <p class="font-bold text-slate-800" style="font-size:${introSize}px;">${introText}</p>
 
@@ -869,8 +1090,11 @@
                         <div class="draggable-el inline-flex ${nidLayout === 'below' ? 'flex-col' : 'flex-row flex-wrap'} items-center justify-center px-6 py-2.5 rounded-2xl"
                              data-drag="nameBox"
                              style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};">
-                            <span class="font-extrabold" style="font-size:${nameSize}px;color:${primary};">${rec.name}</span>
-                            ${showNid && rec.id ? `<span class="font-bold" style="font-size:${nidSize}px;color:${primary};">رقم الهوية: ${rec.id}</span>` : ''}
+                            ${rec.rawLine && showNid && nidLayout !== 'below'
+                                ? `<span class="font-extrabold" style="font-size:${nameSize}px;color:${primary};white-space:pre;">${rec.rawLine}</span>`
+                                : `<span class="font-extrabold" style="font-size:${nameSize}px;color:${primary};">${rec.name}</span>
+                                   ${showNid && rec.id ? `<span class="font-bold" style="font-size:${nidSize}px;color:${primary};">رقم الهوية: ${rec.id}</span>` : ''}`
+                            }
                         </div>
 
                         <div class="max-w-3xl text-slate-800 leading-relaxed whitespace-pre-line font-medium" style="font-size:${bodySize}px;">${bodyText}</div>
@@ -879,15 +1103,17 @@
                     <!-- الأسفل: التوقيعات والباركود -->
                     <div class="pt-2">
                         <div class="grid grid-cols-3 items-end text-center" style="font-family:${sigFont};font-size:${sigSize}px;">
-                            <div class="space-y-4">
+                            <div class="space-y-1.5">
                                 <div class="font-extrabold" style="color:${primary};">${sig1Title}</div>
+                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:46px;margin:0 auto;object-fit:contain;">` : '<div class="h-4"></div>'}
                                 <div class="font-bold text-slate-800">${sig1Name}</div>
                             </div>
                             <div class="flex flex-col items-center justify-center">
                                 ${showQr ? `<div id="${qrId}" class="p-1 bg-white rounded-lg border border-slate-200 inline-block"></div>` : ''}
                             </div>
-                            <div class="space-y-4">
+                            <div class="space-y-1.5">
                                 <div class="font-extrabold" style="color:${primary};">${sig2Title}</div>
+                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:46px;margin:0 auto;object-fit:contain;">` : '<div class="h-4"></div>'}
                                 <div class="font-bold text-slate-800">${sig2Name}</div>
                             </div>
                         </div>
@@ -899,6 +1125,7 @@
                         </div>
                     </div>
 
+                    ${stampHTML}
                 </div>
             </div>`;
         }
