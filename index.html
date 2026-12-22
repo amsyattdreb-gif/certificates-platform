@@ -446,6 +446,11 @@
                             <input type="color" id="sig-color" value="#1e293b" oninput="renderPreview()" class="w-6 h-5 rounded cursor-pointer border-0">
                         </label>
                     </div>
+                    <div class="space-y-1.5 text-[10px] font-bold">
+                        <div>
+                            <div class="flex justify-between"><span>حجم عنوان الشهادة:</span><span><span id="title-fsize-val">44</span>px</span></div>
+                            <input type="range" id="title-font-size" min="1" max="72" value="44" oninput="document.getElementById('title-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
+                        </div>
                         <div>
                             <div class="flex justify-between"><span>حجم السطر الافتتاحي:</span><span><span id="intro-fsize-val">20</span>px</span></div>
                             <input type="range" id="intro-font-size" min="1" max="48" value="20" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
@@ -1007,6 +1012,17 @@
             state.positions.sig2 = { x: 0, y: 0 };
             renderPreview();
         }
+
+        function getFormattedDate() {
+            const customEl = document.getElementById('custom-date');
+            if (customEl && customEl.value.trim()) return customEl.value.trim();
+            const typeEl = document.getElementById('date-type');
+            const now = new Date();
+            if (!typeEl || typeEl.value === 'hijri') {
+                try {
+                    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(now);
+                } catch (_) {}
+            }
             return new Intl.DateTimeFormat('en-CA').format(now);
         }
 
