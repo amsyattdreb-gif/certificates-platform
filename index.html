@@ -94,6 +94,11 @@
 
         /* إعدادات الطباعة لورق A4 بدقة بدون قص */
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
             body * {
                 visibility: hidden !important;
             }
@@ -414,11 +419,25 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1.5 text-[10px] font-bold">
-                        <div>
-                            <div class="flex justify-between"><span>حجم عنوان الشهادة:</span><span><span id="title-fsize-val">40</span>px</span></div>
-                            <input type="range" id="title-font-size" min="1" max="80" value="40" oninput="document.getElementById('title-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
-                        </div>
+                    <!-- ألوان مستقلة لكل عنصر -->
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[10px] font-bold text-slate-700">
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border">
+                            <span>لون الترويسة</span>
+                            <input type="color" id="hdr-color" value="#006C35" oninput="renderPreview()" class="w-6 h-5 rounded cursor-pointer border-0">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border">
+                            <span>لون اسم المعلم</span>
+                            <input type="color" id="name-text-color" value="#006C35" oninput="renderPreview()" class="w-6 h-5 rounded cursor-pointer border-0">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border">
+                            <span>لون الصيغة</span>
+                            <input type="color" id="body-text-color" value="#1e293b" oninput="renderPreview()" class="w-6 h-5 rounded cursor-pointer border-0">
+                        </label>
+                        <label class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border">
+                            <span>لون التوقيعات</span>
+                            <input type="color" id="sig-color" value="#1e293b" oninput="renderPreview()" class="w-6 h-5 rounded cursor-pointer border-0">
+                        </label>
+                    </div>
                         <div>
                             <div class="flex justify-between"><span>حجم السطر الافتتاحي:</span><span><span id="intro-fsize-val">20</span>px</span></div>
                             <input type="range" id="intro-font-size" min="1" max="48" value="20" oninput="document.getElementById('intro-fsize-val').textContent=this.value; renderPreview()" class="w-full accent-moe-green">
@@ -476,9 +495,9 @@
                         <option value="'Aref Ruqaa', serif">عارف رقعة</option>
                         <option value="'Noto Naskh Arabic', serif">نوتو نسخ</option>
                     </select>
-
-                    <!-- الختم الرسمي -->
-                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                    <button onclick="resetSigsPos()" class="w-full py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100">
+                        ↺ إعادة موقع التوقيعات (منفذ الدورة والمدير)
+                    </button>
                         <div class="flex items-center justify-between text-[11px] font-bold">
                             <span class="text-slate-700">🟢 الختم الرسمي (PNG شفاف)</span>
                             <button onclick="clearStamp()" class="text-[10px] text-red-600 hover:underline">إزالة</button>
@@ -675,7 +694,9 @@
             positions: {
                 logo: { x: 0, y: 0 },
                 nameBox: { x: 0, y: 0 },
-                stamp: { x: 0, y: 0 }
+                stamp: { x: 0, y: 0 },
+                sig1: { x: 0, y: 0 },
+                sig2: { x: 0, y: 0 }
             }
         };
 
@@ -783,13 +804,13 @@
 
         function resetDesignDefaults() {
             state.template = 'royal';
-            state.positions = { logo: { x: 0, y: 0 }, nameBox: { x: 0, y: 0 }, stamp: { x: 0, y: 0 } };
+            state.positions = { logo: { x: 0, y: 0 }, nameBox: { x: 0, y: 0 }, stamp: { x: 0, y: 0 }, sig1: { x: 0, y: 0 }, sig2: { x: 0, y: 0 } };
             document.getElementById('primary-color').value = '#006C35';
             document.getElementById('secondary-color').value = '#C5A059';
-            document.getElementById('logo-size').value = 68;
-            document.getElementById('logo-size-val').textContent = '68';
-            document.getElementById('title-font-size').value = 40;
-            document.getElementById('title-fsize-val').textContent = '40';
+            document.getElementById('hdr-color').value = '#006C35';
+            document.getElementById('name-text-color').value = '#006C35';
+            document.getElementById('body-text-color').value = '#1e293b';
+            document.getElementById('sig-color').value = '#1e293b';
             document.getElementById('name-font-size').value = 24;
             document.getElementById('name-fsize-val').textContent = '24';
             document.getElementById('intro-font-size').value = 20;
@@ -944,10 +965,10 @@
             document.getElementById('primary-color').value = '#1E8285';
             document.getElementById('secondary-color').value = '#C2A65A';
             document.getElementById('name-bg-color').value = '#C2A65A';
-            document.getElementById('show-name-bg').checked = true;
-            document.getElementById('show-ornament').checked = false;
-            document.getElementById('cert-title').value = 'شهادة حضور';
-            document.getElementById('cert-intro').value = 'تشهد إدارة [مدرسة ابن منظور الثانوية] بأن المعلم:';
+            document.getElementById('hdr-color').value = '#1E8285';
+            document.getElementById('name-text-color').value = '#ffffff';
+            document.getElementById('body-text-color').value = '#1e293b';
+            document.getElementById('sig-color').value = '#1e293b';
             document.getElementById('cert-body').value = 'قد حضر ورشة عمل بعنوان\n[ تنمية مهارات التفكير العليا ]\nوذلك يوم [الاثنين] بتاريخ 5 - 7 - 1448هـ الموافق 14 - 12 - 2026م\nولمدة (2) ساعتين تدريبية، نسأل الله له التوفيق والسداد';
             document.getElementById('sig1-title').value = 'منفذ الدورة';
             document.getElementById('sig1-name').value = 'أ/ سهيل أبو زهير';
@@ -973,17 +994,11 @@
             renderPreview();
         }
 
-        // --- حساب التاريخ ---
-        function getFormattedDate() {
-            const customEl = document.getElementById('custom-date');
-            const custom = customEl ? customEl.value.trim() : '';
-            if (custom) return custom;
-            const typeEl = document.getElementById('date-type');
-            const type = typeEl ? typeEl.value : 'hijri';
-            const now = new Date();
-            if (type === 'hijri') {
-                return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
-            }
+        function resetSigsPos() {
+            state.positions.sig1 = { x: 0, y: 0 };
+            state.positions.sig2 = { x: 0, y: 0 };
+            renderPreview();
+        }
             return new Intl.DateTimeFormat('en-CA').format(now);
         }
 
@@ -994,6 +1009,10 @@
 
             const primary = document.getElementById('primary-color').value;
             const secondary = document.getElementById('secondary-color').value;
+            const hdrColor = document.getElementById('hdr-color').value;
+            const nameTextColor = document.getElementById('name-text-color').value;
+            const bodyTextColor = document.getElementById('body-text-color').value;
+            const sigColor = document.getElementById('sig-color').value;
             const font = document.getElementById('cert-font').value;
             const sigFont = document.getElementById('sig-font').value;
 
@@ -1042,6 +1061,8 @@
             const logoPos = state.positions.logo;
             const namePos = state.positions.nameBox;
             const stampPos = state.positions.stamp;
+            const sig1Pos = state.positions.sig1 || { x: 0, y: 0 };
+            const sig2Pos = state.positions.sig2 || { x: 0, y: 0 };
             const stampSize = document.getElementById('stamp-size').value;
             const showOrnament = document.getElementById('show-ornament').checked;
 
@@ -1083,12 +1104,12 @@
                         <!-- المنتصف: العنوان، الافتتاحية، الشريط الذهبي، نص الدورة -->
                         <div class="flex-1 flex flex-col items-center justify-center text-center space-y-4 -mt-4">
                             <h1 class="font-extrabold tracking-wide" style="font-size:${titleSize}px;color:${primary};">${titleText}</h1>
-                            <p class="font-bold text-slate-700" style="font-size:${introSize}px;">${introText}</p>
+                            <p class="font-bold" style="font-size:${introSize}px;color:${bodyTextColor};">${introText}</p>
 
                             <!-- شريط الاسم ورقم الهوية الذهبي -->
                             <div class="draggable-el w-full max-w-[700px] inline-flex ${nidLayout === 'below' ? 'flex-col' : 'flex-row'} items-center justify-center px-8 py-2.5 rounded-xl shadow-sm"
                                  data-drag="nameBox"
-                                 style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};color:#ffffff;">
+                                 style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};color:${nameTextColor};">
                                 ${rec.rawLine && showNid && nidLayout !== 'below'
                                     ? `<span class="font-extrabold" style="font-size:${nameSize}px;white-space:pre;">${rec.rawLine}</span>`
                                     : `<span class="font-extrabold" style="font-size:${nameSize}px;">${rec.name}</span>
@@ -1096,20 +1117,20 @@
                                 }
                             </div>
 
-                            <div class="max-w-3xl text-slate-800 leading-relaxed whitespace-pre-line font-semibold" style="font-size:${bodySize}px;">${bodyText}</div>
+                            <div class="max-w-3xl leading-relaxed whitespace-pre-line font-semibold" style="font-size:${bodySize}px;color:${bodyTextColor};">${bodyText}</div>
                         </div>
 
-                        <!-- الأسفل: التوقيعات -->
-                        <div class="grid grid-cols-2 items-end text-center pt-4 max-w-2xl mx-auto w-full" style="font-family:${sigFont};font-size:${sigSize}px;">
-                            <div class="space-y-1.5">
-                                <div class="font-extrabold text-slate-800">${sig1Title}</div>
-                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:42px;margin:0 auto;object-fit:contain;">` : ''}
-                                <div class="font-bold text-slate-700">${sig1Name}</div>
+                        <!-- الأسفل: التوقيعات (قابلة للسحب بالماوس) -->
+                        <div class="grid grid-cols-2 items-end text-center pt-4 pb-2 max-w-2xl mx-auto w-full" style="font-family:${sigFont};font-size:${sigSize}px;color:${sigColor};">
+                            <div class="draggable-el space-y-1.5" data-drag="sig1" style="transform:translate(${sig1Pos.x}px, ${sig1Pos.y}px);">
+                                <div class="font-extrabold">${sig1Title}</div>
+                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:42px;margin:0 auto;object-fit:contain;pointer-events:none;">` : ''}
+                                <div class="font-bold opacity-90">${sig1Name}</div>
                             </div>
-                            <div class="space-y-1.5">
-                                <div class="font-extrabold text-slate-800">${sig2Title}</div>
-                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:42px;margin:0 auto;object-fit:contain;">` : ''}
-                                <div class="font-bold text-slate-700">${sig2Name}</div>
+                            <div class="draggable-el space-y-1.5" data-drag="sig2" style="transform:translate(${sig2Pos.x}px, ${sig2Pos.y}px);">
+                                <div class="font-extrabold">${sig2Title}</div>
+                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:42px;margin:0 auto;object-fit:contain;pointer-events:none;">` : ''}
+                                <div class="font-bold opacity-90">${sig2Name}</div>
                             </div>
                         </div>
                         ${stampHTML}
@@ -1130,12 +1151,40 @@
                 <div style="position:relative;z-index:1;height:100%;padding:38px 50px 28px;display:flex;flex-direction:column;justify-content:space-between;">
                     <!-- الترويسة والشعار -->
                     <div class="flex items-start justify-between border-b border-slate-200/70 pb-3">
-                        <div class="text-right font-bold leading-relaxed" style="color:${primary};width:35%;">
+                        <div class="text-right font-bold leading-relaxed" style="color:${hdrColor};width:35%;">
                             ${hdrLines.map(x => `<div style="font-size:${x.size}px;">${x.text || ''}</div>`).join('')}
                         </div>
-                        <div class="w-[30%] flex justify-center">
-                            <div class="draggable-el" data-drag="logo" style="transform:translate(${logoPos.x}px, ${logoPos.y}px);height:${logoSize}px;display:flex;align-items:center;justify-content:center;">
-                                ${logoInner}
+                        <p class="font-bold" style="font-size:${introSize}px;color:${bodyTextColor};">${introText}</p>
+
+                        <!-- صندوق الاسم ورقم الهوية -->
+                        <div class="draggable-el inline-flex ${nidLayout === 'below' ? 'flex-col' : 'flex-row flex-wrap'} items-center justify-center px-6 py-2.5 rounded-2xl"
+                             data-drag="nameBox"
+                             style="transform:translate(${namePos.x}px, ${namePos.y}px);gap:${nidLayout === 'below' ? '4px' : nameGap + 'px'};background:${showNameBg ? nameBgColor : 'transparent'};">
+                            ${rec.rawLine && showNid && nidLayout !== 'below'
+                                ? `<span class="font-extrabold" style="font-size:${nameSize}px;color:${nameTextColor};white-space:pre;">${rec.rawLine}</span>`
+                                : `<span class="font-extrabold" style="font-size:${nameSize}px;color:${nameTextColor};">${rec.name}</span>
+                                   ${showNid && rec.id ? `<span class="font-bold" style="font-size:${nidSize}px;color:${nameTextColor};">رقم الهوية: ${rec.id}</span>` : ''}`
+                            }
+                        </div>
+
+                        <div class="max-w-3xl leading-relaxed whitespace-pre-line font-medium" style="font-size:${bodySize}px;color:${bodyTextColor};">${bodyText}</div>
+                    </div>
+
+                    <!-- الأسفل: التوقيعات والباركود -->
+                    <div class="pt-2 pb-2">
+                        <div class="grid grid-cols-3 items-end text-center" style="font-family:${sigFont};font-size:${sigSize}px;color:${sigColor};">
+                            <div class="draggable-el space-y-1.5" data-drag="sig1" style="transform:translate(${sig1Pos.x}px, ${sig1Pos.y}px);">
+                                <div class="font-extrabold">${sig1Title}</div>
+                                ${state.sig1Img ? `<img src="${state.sig1Img}" style="max-height:46px;margin:0 auto;object-fit:contain;pointer-events:none;">` : '<div class="h-4"></div>'}
+                                <div class="font-bold opacity-90">${sig1Name}</div>
+                            </div>
+                            <div class="flex flex-col items-center justify-center">
+                                ${showQr ? `<div id="${qrId}" class="p-1 bg-white rounded-lg border border-slate-200 inline-block"></div>` : ''}
+                            </div>
+                            <div class="draggable-el space-y-1.5" data-drag="sig2" style="transform:translate(${sig2Pos.x}px, ${sig2Pos.y}px);">
+                                <div class="font-extrabold">${sig2Title}</div>
+                                ${state.sig2Img ? `<img src="${state.sig2Img}" style="max-height:46px;margin:0 auto;object-fit:contain;pointer-events:none;">` : '<div class="h-4"></div>'}
+                                <div class="font-bold opacity-90">${sig2Name}</div>
                             </div>
                         </div>
                         <div style="width:35%;"></div>
