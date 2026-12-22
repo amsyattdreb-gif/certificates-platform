@@ -195,8 +195,8 @@
         <!-- 1. تبويب تصميم وإصدار -->
         <section id="tab-design" class="flex flex-col lg:flex-row h-[calc(100vh-64px)] overflow-hidden">
 
-            <!-- اللوحة اليمنى: أدوات التحكم -->
-            <aside class="w-full lg:w-[370px] xl:w-[390px] bg-white border-l border-slate-200 overflow-y-auto custom-scroll px-3.5 py-3 space-y-3 shrink-0">
+            <!-- اللوحة اليمنى: أدوات التحكم (موسّعة لتظهر الأزرار بوضوح) -->
+            <aside class="w-full lg:w-[440px] xl:w-[480px] bg-white border-l border-slate-200 overflow-y-auto custom-scroll px-4 py-3.5 space-y-3 shrink-0">
 
                 <!-- 1. اتجاه الشهادة والقوالب -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
@@ -495,12 +495,29 @@
                         <button onclick="resetElementPos('stamp')" class="w-full py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100">↺ إعادة موقع الختم للمنتصف</button>
                     </div>
                 </div>
+            </aside>
 
-                <!-- مساحة عرض الشهادة (موزونة لتناسب الشاشة بدون أشرطة تمرير) -->
+            <!-- المساحة اليسرى: شريط الأدوات + عرض الشهادة بمقاس A4 -->
+            <div class="flex-1 flex flex-col overflow-hidden bg-slate-100 min-w-0">
+                <!-- شريط أدوات الشهادة العلوي -->
+                <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-600">معاينة المستفيد:</span>
+                        <select id="recipient-select" onchange="renderPreview()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white min-w-[190px]"></select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openFullPreview()" class="px-3.5 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold hover:bg-slate-800 transition">👁️ معاينة</button>
+                        <button onclick="issueAndSave()" class="px-3.5 py-1.5 rounded-xl bg-moe-green text-white text-xs font-bold hover:bg-emerald-800 transition">✅ إصدار وحفظ</button>
+                        <button onclick="downloadPNG()" class="px-3.5 py-1.5 rounded-xl bg-moe-teal text-white text-xs font-bold hover:opacity-90 transition">⬇️ صورة PNG</button>
+                        <button onclick="printCert()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">🖨️ طباعة / PDF</button>
+                    </div>
+                </div>
+
+                <!-- مساحة عرض الشهادة (موزونة لتناسب الشاشة بمقاس A4 عرضي بدون أشرطة تمرير) -->
                 <div id="preview-wrapper" class="flex-1 flex items-center justify-center p-4 overflow-hidden">
                     <div id="cert-stage"></div>
                 </div>
-            </section>
+            </div>
         </section>
 
         <!-- 2. تبويب استيراد البيانات -->
@@ -515,9 +532,32 @@
                 <div class="flex flex-wrap gap-2">
                     <button onclick="importBulkTextNames()" class="px-5 py-2 rounded-xl bg-moe-green text-white text-xs font-bold hover:bg-emerald-800 transition">✅ اعتماد الأسماء</button>
                     <button onclick="document.getElementById('bulk-names-textarea').value=''" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">مسح المربع</button>
+                    <button onclick="resetDemoRecipients()" class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">↺ استعادة الأسماء الافتراضية</button>
                 </div>
             </div>
 
+            <!-- جدول المستفيدين الحاليين -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-extrabold text-slate-800">👥 قائمة المستفيدين الحاليين (<span id="recipients-count">0</span>)</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-right border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700">
+                                <th class="p-2 border">#</th>
+                                <th class="p-2 border">الاسم</th>
+                                <th class="p-2 border">رقم الهوية</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recipients-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. تبويب الأرشيف -->
+        <section id="tab-archive" class="hidden max-w-4xl mx-auto p-6 space-y-5">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-extrabold text-slate-800">🗄️ أرشيف الشهادات الصادرة</h2>
@@ -986,6 +1026,12 @@
             const stampSize = document.getElementById('stamp-size').value;
             const showOrnament = document.getElementById('show-ornament').checked;
 
+            const stampHTML = state.customStamp ? `
+                <div class="draggable-el" data-drag="stamp"
+                     style="position:absolute;bottom:52px;left:50%;transform:translate(calc(-50% + ${stampPos.x}px), ${stampPos.y}px);z-index:20;">
+                    <img src="${state.customStamp}" alt="الختم الرسمي" style="width:${stampSize}px;height:auto;object-fit:contain;opacity:0.9;pointer-events:none;">
+                </div>` : '';
+
             const logoInner = state.customLogo
                 ? `<img src="${state.customLogo}" alt="شعار الوزارة" style="height:100%;width:auto;object-fit:contain;pointer-events:none;">`
                 : `<img src="logo.png" alt="شعار الوزارة" style="height:100%;width:auto;object-fit:contain;pointer-events:none;" onerror="this.outerHTML = DEFAULT_MOE_SVG;">`;
@@ -1057,12 +1103,6 @@
                     <span class="h-[1.5px] w-16 rounded-full" style="background:linear-gradient(to left, ${secondary}, transparent);"></span>
                     <span style="color:${secondary};font-size:13px;line-height:1;">❖</span>
                     <span class="h-[1.5px] w-16 rounded-full" style="background:linear-gradient(to right, ${secondary}, transparent);"></span>
-                </div>` : '';
-
-            const stampHTML = state.customStamp ? `
-                <div class="draggable-el" data-drag="stamp"
-                     style="position:absolute;bottom:52px;left:50%;transform:translate(calc(-50% + ${stampPos.x}px), ${stampPos.y}px);z-index:20;">
-                    <img src="${state.customStamp}" alt="الختم الرسمي" style="width:${stampSize}px;height:auto;object-fit:contain;opacity:0.9;pointer-events:none;">
                 </div>` : '';
 
             return `
