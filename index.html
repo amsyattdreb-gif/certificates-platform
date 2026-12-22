@@ -495,6 +495,22 @@
                         <button onclick="resetElementPos('stamp')" class="w-full py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100">↺ إعادة موقع الختم للمنتصف</button>
                     </div>
                 </div>
+
+                <!-- 8. التاريخ ورمز التحقق (QR) -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <h2 class="text-xs font-extrabold text-slate-800">📅 التاريخ ورمز التحقق (QR)</h2>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+                        <select id="date-type" onchange="renderPreview()" class="px-2 py-1.5 rounded-lg border bg-white text-slate-700">
+                            <option value="hijri">هجري تلقائي</option>
+                            <option value="gregorian">ميلادي تلقائي</option>
+                        </select>
+                        <input type="text" id="custom-date" oninput="renderPreview()" placeholder="أو تاريخ يدوي..." class="px-2 py-1.5 rounded-lg border bg-white">
+                    </div>
+                    <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="show-qr" onchange="renderPreview()" checked class="accent-moe-green">
+                        إظهار رمز التحقق (QR Code) أسفل الشهادة
+                    </label>
+                </div>
             </aside>
 
             <!-- المساحة اليسرى: شريط الأدوات + عرض الشهادة بمقاس A4 -->
@@ -959,9 +975,11 @@
 
         // --- حساب التاريخ ---
         function getFormattedDate() {
-            const custom = document.getElementById('custom-date').value.trim();
+            const customEl = document.getElementById('custom-date');
+            const custom = customEl ? customEl.value.trim() : '';
             if (custom) return custom;
-            const type = document.getElementById('date-type').value;
+            const typeEl = document.getElementById('date-type');
+            const type = typeEl ? typeEl.value : 'hijri';
             const now = new Date();
             if (type === 'hijri') {
                 return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
@@ -998,7 +1016,8 @@
             const nameBgColor = document.getElementById('name-bg-color').value;
             const showNid = document.getElementById('show-nid').checked;
             const nidLayout = document.getElementById('nid-layout').value;
-            const showQr = document.getElementById('show-qr').checked;
+            const showQrEl = document.getElementById('show-qr');
+            const showQr = showQrEl ? showQrEl.checked : true;
 
             const sig1Title = document.getElementById('sig1-title').value;
             const sig1Name = document.getElementById('sig1-name').value;
