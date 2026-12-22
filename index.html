@@ -49,8 +49,16 @@
             background: #ffffff;
             overflow: hidden;
             box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
-            transform-origin: top center;
+            transform-origin: top left;
             transition: width 0.2s ease, height 0.2s ease;
+        }
+        .cert-landscape {
+            width: 1122px;
+            height: 794px;
+        }
+        .cert-portrait {
+            width: 794px;
+            height: 1122px;
         }
         .cert-landscape {
             width: 1050px;
@@ -549,7 +557,7 @@
                 </div>
 
                 <!-- مساحة عرض الشهادة (موزونة لتناسب الشاشة بمقاس A4 عرضي بدون أشرطة تمرير) -->
-                <div id="preview-wrapper" class="flex-1 flex items-center justify-center p-4 overflow-hidden relative w-full h-full min-h-[400px]">
+                <div id="preview-wrapper" class="flex-1 flex items-center justify-center p-2 overflow-hidden relative w-full h-full min-h-[420px]">
                     <div id="cert-stage" class="flex items-center justify-center shrink-0"></div>
                 </div>
             </div>
@@ -1267,15 +1275,20 @@
             const stage = document.getElementById('cert-stage');
             const cert = stage ? stage.querySelector('.cert-canvas') : null;
             if (!wrapper || !stage || !cert) return;
-            const naturalW = state.orientation === 'portrait' ? 742 : 1050;
-            const naturalH = state.orientation === 'portrait' ? 1050 : 742;
-            const availW = Math.max(wrapper.clientWidth - 32, 300);
-            const availH = Math.max(wrapper.clientHeight - 32, 220);
-            const scale = Math.min(availW / naturalW, availH / naturalH, 1);
+            const naturalW = state.orientation === 'portrait' ? 794 : 1122;
+            const naturalH = state.orientation === 'portrait' ? 1122 : 794;
+            const availW = Math.max(wrapper.clientWidth - 16, 320);
+            const availH = Math.max(wrapper.clientHeight - 16, 240);
+            const scale = Math.min(availW / naturalW, availH / naturalH, 1.15);
             stage.style.width = `${Math.round(naturalW * scale)}px`;
             stage.style.height = `${Math.round(naturalH * scale)}px`;
+            stage.style.position = 'relative';
+            stage.style.overflow = 'visible';
             cert.style.width = `${naturalW}px`;
             cert.style.height = `${naturalH}px`;
+            cert.style.position = 'absolute';
+            cert.style.top = '0';
+            cert.style.left = '0';
             cert.style.transform = `scale(${scale})`;
             cert.style.transformOrigin = 'top left';
         }
@@ -1294,7 +1307,7 @@
 
                     const cert = container.querySelector('.cert-canvas');
                     const rect = cert.getBoundingClientRect();
-                    const naturalW = state.orientation === 'portrait' ? 742 : 1050;
+                    const naturalW = state.orientation === 'portrait' ? 794 : 1122;
                     const scale = rect.width / naturalW || 1;
 
                     const onMove = (ev) => {
