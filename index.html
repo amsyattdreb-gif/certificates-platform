@@ -530,8 +530,8 @@
                 </div>
 
                 <!-- مساحة عرض الشهادة (موزونة لتناسب الشاشة بمقاس A4 عرضي بدون أشرطة تمرير) -->
-                <div id="preview-wrapper" class="flex-1 flex items-center justify-center p-4 overflow-hidden">
-                    <div id="cert-stage"></div>
+                <div id="preview-wrapper" class="flex-1 flex items-center justify-center p-4 overflow-hidden relative w-full h-full min-h-[400px]">
+                    <div id="cert-stage" class="flex items-center justify-center shrink-0"></div>
                 </div>
             </div>
         </section>
@@ -1215,15 +1215,20 @@
         // --- موازنة حجم المعاينة لتناسب الشاشة بدون أشرطة تمرير ---
         function scalePreviewToFit() {
             const wrapper = document.getElementById('preview-wrapper');
-            const cert = wrapper.querySelector('.cert-canvas');
-            if (!wrapper || !cert) return;
+            const stage = document.getElementById('cert-stage');
+            const cert = stage ? stage.querySelector('.cert-canvas') : null;
+            if (!wrapper || !stage || !cert) return;
             const naturalW = state.orientation === 'portrait' ? 742 : 1050;
             const naturalH = state.orientation === 'portrait' ? 1050 : 742;
-            const availW = wrapper.clientWidth - 28;
-            const availH = wrapper.clientHeight - 28;
+            const availW = Math.max(wrapper.clientWidth - 32, 300);
+            const availH = Math.max(wrapper.clientHeight - 32, 220);
             const scale = Math.min(availW / naturalW, availH / naturalH, 1);
+            stage.style.width = `${Math.round(naturalW * scale)}px`;
+            stage.style.height = `${Math.round(naturalH * scale)}px`;
+            cert.style.width = `${naturalW}px`;
+            cert.style.height = `${naturalH}px`;
             cert.style.transform = `scale(${scale})`;
-            cert.style.transformOrigin = 'center center';
+            cert.style.transformOrigin = 'top left';
         }
 
         // --- السحب والإفلات بالماوس ---
